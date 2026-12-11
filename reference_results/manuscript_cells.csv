@@ -1,0 +1,117 @@
+experiment,model,route,light,speed,metric,paper_value
+III,Monodepth2_0,Mean,day,low,common_rmse_m,13.375
+III,Monodepth2_45,Mean,day,low,common_rmse_m,9.791
+III,E2DEPTH_0,Mean,day,low,common_rmse_m,14.476
+III,E2DEPTH_60,Mean,day,low,common_rmse_m,6.973
+III,Monodepth2_0,Mean,day,high,common_rmse_m,13.223
+III,Monodepth2_45,Mean,day,high,common_rmse_m,8.966
+III,E2DEPTH_0,Mean,day,high,common_rmse_m,16.860
+III,E2DEPTH_60,Mean,day,high,common_rmse_m,6.321
+III,Monodepth2_0,Mean,deep_night,low,common_rmse_m,16.921
+III,Monodepth2_45,Mean,deep_night,low,common_rmse_m,12.682
+III,E2DEPTH_0,Mean,deep_night,low,common_rmse_m,21.521
+III,E2DEPTH_60,Mean,deep_night,low,common_rmse_m,29.087
+III,Monodepth2_0,Mean,deep_night,high,common_rmse_m,16.434
+III,Monodepth2_45,Mean,deep_night,high,common_rmse_m,12.954
+III,E2DEPTH_0,Mean,deep_night,high,common_rmse_m,16.746
+III,E2DEPTH_60,Mean,deep_night,high,common_rmse_m,22.126
+IV,Command,Mean,day,low,planar_rmse_m,1.163
+IV,GT depth,Mean,day,low,planar_rmse_m,0.623
+IV,LiDAR,Mean,day,low,planar_rmse_m,0.697
+IV,Stereo,Mean,day,low,planar_rmse_m,1.590
+IV,Monodepth2,Mean,day,low,planar_rmse_m,3.354
+IV,E2DEPTH,Mean,day,low,planar_rmse_m,2.384
+IV,Command,Mean,day,high,planar_rmse_m,3.263
+IV,GT depth,Mean,day,high,planar_rmse_m,2.474
+IV,LiDAR,Mean,day,high,planar_rmse_m,2.527
+IV,Stereo,Mean,day,high,planar_rmse_m,3.961
+IV,Monodepth2,Mean,day,high,planar_rmse_m,2.548
+IV,E2DEPTH,Mean,day,high,planar_rmse_m,3.338
+IV,Command,Mean,deep_night,low,planar_rmse_m,1.383
+IV,GT depth,Mean,deep_night,low,planar_rmse_m,0.620
+IV,LiDAR,Mean,deep_night,low,planar_rmse_m,0.736
+IV,Stereo,Mean,deep_night,low,planar_rmse_m,1.945
+IV,Monodepth2,Mean,deep_night,low,planar_rmse_m,3.383
+IV,E2DEPTH,Mean,deep_night,low,planar_rmse_m,2.963
+IV,Command,Mean,deep_night,high,planar_rmse_m,3.270
+IV,GT depth,Mean,deep_night,high,planar_rmse_m,2.244
+IV,LiDAR,Mean,deep_night,high,planar_rmse_m,2.552
+IV,Stereo,Mean,deep_night,high,planar_rmse_m,3.020
+IV,Monodepth2,Mean,deep_night,high,planar_rmse_m,3.550
+IV,E2DEPTH,Mean,deep_night,high,planar_rmse_m,3.522
+IV,Command,R1,day,low,planar_rmse_m,1.191
+IV,GT depth,R1,day,low,planar_rmse_m,0.300
+IV,LiDAR,R1,day,low,planar_rmse_m,0.386
+IV,Stereo,R1,day,low,planar_rmse_m,1.626
+IV,Monodepth2,R1,day,low,planar_rmse_m,2.397
+IV,E2DEPTH,R1,day,low,planar_rmse_m,3.122
+IV,Command,R1,day,high,planar_rmse_m,3.356
+IV,GT depth,R1,day,high,planar_rmse_m,1.502
+IV,LiDAR,R1,day,high,planar_rmse_m,1.469
+IV,Stereo,R1,day,high,planar_rmse_m,3.616
+IV,Monodepth2,R1,day,high,planar_rmse_m,2.163
+IV,E2DEPTH,R1,day,high,planar_rmse_m,2.710
+IV,Command,R1,deep_night,low,planar_rmse_m,1.374
+IV,GT depth,R1,deep_night,low,planar_rmse_m,0.319
+IV,LiDAR,R1,deep_night,low,planar_rmse_m,0.398
+IV,Stereo,R1,deep_night,low,planar_rmse_m,1.553
+IV,Monodepth2,R1,deep_night,low,planar_rmse_m,3.404
+IV,E2DEPTH,R1,deep_night,low,planar_rmse_m,1.691
+IV,Command,R1,deep_night,high,planar_rmse_m,3.469
+IV,GT depth,R1,deep_night,high,planar_rmse_m,1.552
+IV,LiDAR,R1,deep_night,high,planar_rmse_m,1.542
+IV,Stereo,R1,deep_night,high,planar_rmse_m,2.477
+IV,Monodepth2,R1,deep_night,high,planar_rmse_m,3.901
+IV,E2DEPTH,R1,deep_night,high,planar_rmse_m,2.854
+IV,Command,R2,day,low,planar_rmse_m,1.093
+IV,GT depth,R2,day,low,planar_rmse_m,0.847
+IV,LiDAR,R2,day,low,planar_rmse_m,0.928
+IV,Stereo,R2,day,low,planar_rmse_m,1.900
+IV,Monodepth2,R2,day,low,planar_rmse_m,3.632
+IV,E2DEPTH,R2,day,low,planar_rmse_m,2.188
+IV,Command,R2,day,high,planar_rmse_m,2.999
+IV,GT depth,R2,day,high,planar_rmse_m,3.644
+IV,LiDAR,R2,day,high,planar_rmse_m,3.129
+IV,Stereo,R2,day,high,planar_rmse_m,4.448
+IV,Monodepth2,R2,day,high,planar_rmse_m,3.122
+IV,E2DEPTH,R2,day,high,planar_rmse_m,3.573
+IV,Command,R2,deep_night,low,planar_rmse_m,1.075
+IV,GT depth,R2,deep_night,low,planar_rmse_m,0.925
+IV,LiDAR,R2,deep_night,low,planar_rmse_m,0.960
+IV,Stereo,R2,deep_night,low,planar_rmse_m,2.754
+IV,Monodepth2,R2,deep_night,low,planar_rmse_m,4.342
+IV,E2DEPTH,R2,deep_night,low,planar_rmse_m,3.849
+IV,Command,R2,deep_night,high,planar_rmse_m,2.978
+IV,GT depth,R2,deep_night,high,planar_rmse_m,3.129
+IV,LiDAR,R2,deep_night,high,planar_rmse_m,2.975
+IV,Stereo,R2,deep_night,high,planar_rmse_m,3.592
+IV,Monodepth2,R2,deep_night,high,planar_rmse_m,4.198
+IV,E2DEPTH,R2,deep_night,high,planar_rmse_m,3.847
+IV,Command,R3,day,low,planar_rmse_m,1.206
+IV,GT depth,R3,day,low,planar_rmse_m,0.723
+IV,LiDAR,R3,day,low,planar_rmse_m,0.776
+IV,Stereo,R3,day,low,planar_rmse_m,1.245
+IV,Monodepth2,R3,day,low,planar_rmse_m,4.032
+IV,E2DEPTH,R3,day,low,planar_rmse_m,1.842
+IV,Command,R3,day,high,planar_rmse_m,3.433
+IV,GT depth,R3,day,high,planar_rmse_m,2.275
+IV,LiDAR,R3,day,high,planar_rmse_m,2.982
+IV,Stereo,R3,day,high,planar_rmse_m,3.818
+IV,Monodepth2,R3,day,high,planar_rmse_m,2.359
+IV,E2DEPTH,R3,day,high,planar_rmse_m,3.731
+IV,Command,R3,deep_night,low,planar_rmse_m,1.699
+IV,GT depth,R3,deep_night,low,planar_rmse_m,0.616
+IV,LiDAR,R3,deep_night,low,planar_rmse_m,0.850
+IV,Stereo,R3,deep_night,low,planar_rmse_m,1.528
+IV,Monodepth2,R3,deep_night,low,planar_rmse_m,2.403
+IV,E2DEPTH,R3,deep_night,low,planar_rmse_m,3.348
+IV,Command,R3,deep_night,high,planar_rmse_m,3.363
+IV,GT depth,R3,deep_night,high,planar_rmse_m,2.049
+IV,LiDAR,R3,deep_night,high,planar_rmse_m,3.139
+IV,Stereo,R3,deep_night,high,planar_rmse_m,2.991
+IV,Monodepth2,R3,deep_night,high,planar_rmse_m,2.551
+IV,E2DEPTH,R3,deep_night,high,planar_rmse_m,3.865
+V,RGB-RGB,R3,deep_night,high,planar_rmse_m,2.551
+V,RGB-Event,R3,deep_night,high,planar_rmse_m,2.940
+V,Event-RGB,R3,deep_night,high,planar_rmse_m,2.987
+V,Event-Event,R3,deep_night,high,planar_rmse_m,3.865

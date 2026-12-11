@@ -1,0 +1,66 @@
+{
+    "SettingsVersion":  1.2,
+    "SimMode":  "Multirotor",
+    "Vehicles":  {
+                     "Drone1":  {
+                                    "VehicleType":  "SimpleFlight",
+                                    "AutoCreate":  true,
+                                    "Sensors":  {
+                                                    "Livox_Avia_Mock":  {
+                                                                            "SensorType":  6,
+                                                                            "Enabled":  true,
+                                                                            "NumberOfLasers":  100,
+                                                                            "PointsPerSecond":  240000,
+                                                                            "RotationsPerSecond":  10,
+                                                                            "HorizontalFOVStart":  -35.2,
+                                                                            "HorizontalFOVEnd":  35.2,
+                                                                            "VerticalFOVUpper":  38.6,
+                                                                            "VerticalFOVLower":  -38.6,
+                                                                            "Range":  450,
+                                                                            "X":  0,
+                                                                            "Y":  0,
+                                                                            "Z":  0.5,
+                                                                            "Pitch":  -90,
+                                                                            "Roll":  0,
+                                                                            "Yaw":  0,
+                                                                            "DrawDebugPoints":  false
+                                                                        }
+                                                },
+                                    "Cameras":  {
+                                                    "down_rgb_cam":  {
+                                                                         "CaptureSettings":  [
+                                                                                                 {
+                                                                                                     "ImageType":  0,
+                                                                                                     "Width":  640,
+                                                                                                     "Height":  480,
+                                                                                                     "FOV_Degrees":  90
+                                                                                                 }
+                                                                                             ],
+                                                                         "X":  0,
+                                                                         "Y":  0,
+                                                                         "Z":  0.5,
+                                                                         "Pitch":  -90,
+                                                                         "Roll":  0,
+                                                                         "Yaw":  0
+                                                                     },
+                                                    "event_prep_cam":  {
+                                                                           "CaptureSettings":  [
+                                                                                                   {
+                                                                                                       "ImageType":  0,
+                                                                                                       "Width":  1280,
+                                                                                                       "Height":  720,
+                                                                                                       "FOV_Degrees":  70.4
+                                                                                                   }
+                                                                                               ],
+                                                                           "X":  0,
+                                                                           "Y":  0,
+                                                                           "Z":  0.5,
+                                                                           "Pitch":  -90,
+                                                                           "Roll":  0,
+                                                                           "Yaw":  0
+                                                                       }
+                                                }
+                                }
+                 },
+    "ApiServerPort":  41471
+}

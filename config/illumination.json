@@ -1,0 +1,83 @@
+{
+  "day": {
+    "mode": "day",
+    "directional": 2.75,
+    "ambient": 1.0,
+    "scalars": {
+      "Sun brightness": 50.0,
+      "Sun height": 0.0,
+      "Cloud opacity": 0.7,
+      "Stars brightness": 0.1
+    },
+    "vectors": {
+      "Sun color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "Horizon color": [
+        0.46,
+        0.661171,
+        1.0
+      ],
+      "Zenith color": [
+        0.0228,
+        0.048994,
+        0.12
+      ],
+      "Cloud color": [
+        0.925332,
+        0.941417,
+        0.99289
+      ]
+    }
+  },
+  "deep_night": {
+    "mode": "moon",
+    "directional": 0.008,
+    "ambient": 0.30864174999999966,
+    "scalars": {
+      "Sun brightness": 0.006,
+      "Sun height": 0.0,
+      "Cloud opacity": 0.12,
+      "Stars brightness": 0.01
+    },
+    "vectors": {
+      "Sun color": [
+        0.098288,
+        0.166662,
+        0.247856
+      ],
+      "Horizon color": [
+        0.014957,
+        0.022222,
+        0.036324
+      ],
+      "Zenith color": [
+        0.003419,
+        0.005983,
+        0.011965
+      ],
+      "Cloud color": [
+        0.014957,
+        0.021367,
+        0.03205
+      ]
+    },
+    "horizontal_fill": 0.45811159999999995
+  },
+  "targets": {
+    "sky": [
+      5,
+      20
+    ],
+    "ground": [
+      5,
+      20
+    ],
+    "surface": [
+      1,
+      8
+    ]
+  }
+}

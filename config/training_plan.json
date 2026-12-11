@@ -1,0 +1,13 @@
+{
+  "models": [
+    "E2DEPTH",
+    "official Monodepth2"
+  ],
+  "max_epochs_per_model": 60,
+  "manifest": "split_manifest.csv",
+  "training": "T1-T30 chronological per flight; reset recurrent state at flight boundary",
+  "validation": "V1-V6 only; fixed common sensor times per flight, same PF inputs, parameters and seeds",
+  "selection": "minimum unweighted mean of six bright validation route planar PF RMSE (m)",
+  "light": "bright only for training and selection; no dark flights or artificial darkening",
+  "final": "Held-out R1/R2/R3, day and deep_night, low and high."
+}

@@ -1,0 +1,17 @@
+light,speed,source_run,flight_id,provenance,routes,model,epoch,mean_route_common_rmse_m,mean_route_common_mae_m,mean_route_prediction_valid_rate,mean_route_ray_horizontal_mae_m
+day,low,2026-12-09_14_32,R1_day_low|R2_day_low|R3_day_low,reused,3,E2DEPTH,0,14.475632005113724,8.558419782802522,1.0,18.417098326372265
+day,low,2026-12-09_14_32,R1_day_low|R2_day_low|R3_day_low,reused,3,E2DEPTH,60,6.972898669566086,2.8744240017997726,1.0,4.717180543839092
+day,low,2026-12-09_14_32,R1_day_low|R2_day_low|R3_day_low,reused,3,Monodepth2,0,13.3747965324537,7.228337718755351,1.0,20.82109068068209
+day,low,2026-12-09_14_32,R1_day_low|R2_day_low|R3_day_low,reused,3,Monodepth2,45,9.79126966738796,3.981563851348099,1.0,7.003789613054711
+day,high,2026-12-09_14_32,R1_day_high|R2_day_high|R3_day_high,reused,3,E2DEPTH,0,16.8603998386252,10.612343009604478,1.0,30.73287384209341
+day,high,2026-12-09_14_32,R1_day_high|R2_day_high|R3_day_high,reused,3,E2DEPTH,60,6.320572551124123,2.699022144129545,1.0,5.880598722343457
+day,high,2026-12-09_14_32,R1_day_high|R2_day_high|R3_day_high,reused,3,Monodepth2,0,13.223232946239548,7.180432056257591,1.0,22.49176730242998
+day,high,2026-12-09_14_32,R1_day_high|R2_day_high|R3_day_high,reused,3,Monodepth2,45,8.966127182780378,3.9828859249363213,1.0,13.506081850990922
+deep_night,low,2026-12-09_19_02,R1_deep_night_low|R2_deep_night_low|R3_deep_night_low,new,3,E2DEPTH,0,21.521285452647973,16.702046586796218,1.0,21.925408708694295
+deep_night,low,2026-12-09_19_02,R1_deep_night_low|R2_deep_night_low|R3_deep_night_low,new,3,E2DEPTH,60,29.086504080442978,22.760369201793946,1.0,13.424640645083068
+deep_night,low,2026-12-09_19_02,R1_deep_night_low|R2_deep_night_low|R3_deep_night_low,new,3,Monodepth2,0,16.92138726184045,10.154593076507808,1.0,28.160225435667133
+deep_night,low,2026-12-09_19_02,R1_deep_night_low|R2_deep_night_low|R3_deep_night_low,new,3,Monodepth2,45,12.68207730024602,7.346837348209347,1.0,18.269979550992346
+deep_night,high,2026-12-09_19_02,R1_deep_night_high|R2_deep_night_high|R3_deep_night_high,new,3,E2DEPTH,0,16.74574476922329,11.198312343375,1.0,28.562565570885027
+deep_night,high,2026-12-09_19_02,R1_deep_night_high|R2_deep_night_high|R3_deep_night_high,new,3,E2DEPTH,60,22.126486493411097,14.60706698592857,1.0,15.301529953791038
+deep_night,high,2026-12-09_19_02,R1_deep_night_high|R2_deep_night_high|R3_deep_night_high,new,3,Monodepth2,0,16.433749865727407,9.604596032541869,1.0,29.14947087582821
+deep_night,high,2026-12-09_19_02,R1_deep_night_high|R2_deep_night_high|R3_deep_night_high,new,3,Monodepth2,45,12.95383749959421,7.243839692625186,1.0,19.127810724652054

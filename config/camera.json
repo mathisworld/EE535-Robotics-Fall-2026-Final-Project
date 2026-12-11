@@ -1,0 +1,63 @@
+{
+  "name": "front_center",
+  "width": 256,
+  "height": 144,
+  "fx": 128.0,
+  "fy": 128.00000095367432,
+  "cx": 127.5,
+  "cy": 71.5,
+  "depth_type": "DepthPlanar",
+  "unit": "m",
+  "fov_api_deg": 89.90362548828125,
+  "projection": [
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      -1.7777777910232544,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      10.0
+    ],
+    [
+      -1.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "translation_body_m": [
+    0.4599999785423279,
+    0.0,
+    0.0
+  ],
+  "camera_to_body_rotation": [
+    [
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "rgb": "Scene PNG",
+  "image_frame": "camera +X forward, +Y right, +Z down",
+  "extrinsics_source": "stage 3 fixed mount verified against synchronized capture poses; see extrinsics_check.json"
+}

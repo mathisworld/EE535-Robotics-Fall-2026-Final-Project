@@ -1,0 +1,22 @@
+{
+  "seed": 535,
+  "particles": 1200,
+  "initial_xy_half_width_m": 1.5,
+  "initial_yaw_half_width_deg": 10.0,
+  "motion_xy_std_m_per_sqrt_s": 0.2,
+  "motion_yaw_std_deg_per_sqrt_s": 0.9,
+  "range_sigma_m": 0.35,
+  "outlier_fraction": 0.04,
+  "resample_ess_fraction": 0.5,
+  "max_range_m": 50.0,
+  "nominal_bearings_deg": [
+    -35,
+    -20,
+    -10,
+    0,
+    10,
+    20,
+    35
+  ],
+  "attitude": "level body approximation; no measured roll/pitch"
+}

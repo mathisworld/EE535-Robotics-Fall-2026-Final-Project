@@ -1,0 +1,14 @@
+{
+  "LightSource": {
+    "class": "DirectionalLight",
+    "intensity_ue": 2.75
+  },
+  "PostProcessVolume_2": {
+    "auto_exposure_bias": 1.0,
+    "override_auto_exposure_bias": true,
+    "auto_exposure_min_brightness": 1.0,
+    "override_auto_exposure_min_brightness": true,
+    "auto_exposure_max_brightness": 1.0,
+    "override_auto_exposure_max_brightness": true
+  }
+}

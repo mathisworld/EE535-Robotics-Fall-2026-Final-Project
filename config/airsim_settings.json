@@ -1,0 +1,87 @@
+{
+    "Vehicles":  {
+                     "Drone1":  {
+                                    "VehicleType":  "SimpleFlight",
+                                    "Cameras":  {
+                                                    "stereo_right":  {
+                                                                         "Roll":  0,
+                                                                         "Yaw":  0,
+                                                                         "Y":  0.6,
+                                                                         "Z":  0,
+                                                                         "X":  0.46,
+                                                                         "CaptureSettings":  [
+                                                                                                 {
+                                                                                                     "MotionBlurAmount":  0,
+                                                                                                     "AutoExposureMinBrightness":  1,
+                                                                                                     "Width":  256,
+                                                                                                     "FOV_Degrees":  90,
+                                                                                                     "AutoExposureBias":  1,
+                                                                                                     "Height":  144,
+                                                                                                     "AutoExposureMaxBrightness":  1,
+                                                                                                     "ImageType":  0
+                                                                                                 },
+                                                                                                 {
+                                                                                                     "ImageType":  1,
+                                                                                                     "FOV_Degrees":  90,
+                                                                                                     "Width":  256,
+                                                                                                     "Height":  144
+                                                                                                 }
+                                                                                             ],
+                                                                         "Pitch":  0
+                                                                     },
+                                                    "front_center":  {
+                                                                         "Roll":  0,
+                                                                         "Yaw":  0,
+                                                                         "Y":  0,
+                                                                         "Z":  0,
+                                                                         "X":  0.46,
+                                                                         "CaptureSettings":  [
+                                                                                                 {
+                                                                                                     "MotionBlurAmount":  0,
+                                                                                                     "AutoExposureMinBrightness":  1,
+                                                                                                     "Width":  256,
+                                                                                                     "FOV_Degrees":  90,
+                                                                                                     "AutoExposureBias":  1,
+                                                                                                     "Height":  144,
+                                                                                                     "AutoExposureMaxBrightness":  1,
+                                                                                                     "ImageType":  0
+                                                                                                 },
+                                                                                                 {
+                                                                                                     "ImageType":  1,
+                                                                                                     "FOV_Degrees":  90,
+                                                                                                     "Width":  256,
+                                                                                                     "Height":  144
+                                                                                                 }
+                                                                                             ],
+                                                                         "Pitch":  0
+                                                                     }
+                                                },
+                                    "Sensors":  {
+                                                    "FrontLidar":  {
+                                                                       "Pitch":  0,
+                                                                       "Roll":  0,
+                                                                       "Enabled":  true,
+                                                                       "Range":  80,
+                                                                       "SensorType":  6,
+                                                                       "HorizontalFOVEnd":  50,
+                                                                       "HorizontalFOVStart":  -50,
+                                                                       "Yaw":  0,
+                                                                       "DataFrame":  "SensorLocalFrame",
+                                                                       "RotationsPerSecond":  10,
+                                                                       "PointsPerSecond":  60000,
+                                                                       "DrawDebugPoints":  false,
+                                                                       "Y":  0,
+                                                                       "VerticalFOVUpper":  1,
+                                                                       "VerticalFOVLower":  -1,
+                                                                       "NumberOfChannels":  3,
+                                                                       "Z":  0,
+                                                                       "X":  0.46
+                                                                   }
+                                                },
+                                    "AutoCreate":  true
+                                }
+                 },
+    "ApiServerPort":  41471,
+    "SettingsVersion":  1.2,
+    "SimMode":  "Multirotor"
+}

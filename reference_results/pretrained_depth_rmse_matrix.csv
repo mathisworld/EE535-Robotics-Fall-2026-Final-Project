@@ -1,0 +1,5 @@
+light,speed,source_run,flight_id,provenance,Monodepth2_epoch0_mean_route_common_rmse_m,Monodepth2_epoch45_mean_route_common_rmse_m,E2DEPTH_epoch0_mean_route_common_rmse_m,E2DEPTH_epoch60_mean_route_common_rmse_m
+day,low,2026-12-09_14_32,R1_day_low|R2_day_low|R3_day_low,reused,13.3747965324537,9.79126966738796,14.475632005113724,6.972898669566086
+day,high,2026-12-09_14_32,R1_day_high|R2_day_high|R3_day_high,reused,13.223232946239548,8.966127182780378,16.8603998386252,6.320572551124123
+deep_night,low,2026-12-09_19_02,R1_deep_night_low|R2_deep_night_low|R3_deep_night_low,new,16.92138726184045,12.68207730024602,21.521285452647973,29.086504080442978
+deep_night,high,2026-12-09_19_02,R1_deep_night_high|R2_deep_night_high|R3_deep_night_high,new,16.433749865727407,12.95383749959421,16.74574476922329,22.126486493411097

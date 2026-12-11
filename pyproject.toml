@@ -1,0 +1,23 @@
+[project]
+name = "script"
+version = "0.1.0"
+description = "EE535 depth and command-driven map localization experiments"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "matplotlib>=3.10.9",
+    "msgpack-rpc-python>=0.4.1",
+    "numpy>=2.2.6",
+    "pillow>=12.3.0",
+    "torch==2.6.0",
+    "torchvision==0.21.0",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch" }
+torchvision = { index = "pytorch" }
+
+[[tool.uv.index]]
+name = "pytorch"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true

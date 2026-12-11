@@ -1,0 +1,10 @@
+{
+  "Monodepth2": {
+    "scale": 29.909564971923828,
+    "formula": "scale / (0.01 + 9.99*q)"
+  },
+  "E2DEPTH": {
+    "scale": 1.0,
+    "formula": "80 * exp(3.70378*(q-1))"
+  }
+}

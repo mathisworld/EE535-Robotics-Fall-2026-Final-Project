@@ -1,0 +1,16 @@
+.venv/
+assets/
+weights/
+downloads/
+outputs/
+__pycache__/
+*.py[cod]
+*.dll
+*.so
+*.obj
+*.pdb
+*.lib
+*.exp
+*.partial
+.cache/
+

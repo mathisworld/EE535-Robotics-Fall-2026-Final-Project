@@ -1,0 +1,50 @@
+{
+  "R1_day_low": {
+    "source_run": "2026-12-09_14_32",
+    "provenance": "reused"
+  },
+  "R1_deep_night_low": {
+    "source_run": "2026-12-09_19_02",
+    "provenance": "new"
+  },
+  "R1_day_high": {
+    "source_run": "2026-12-09_14_32",
+    "provenance": "reused"
+  },
+  "R1_deep_night_high": {
+    "source_run": "2026-12-09_19_02",
+    "provenance": "new"
+  },
+  "R2_day_low": {
+    "source_run": "2026-12-09_14_32",
+    "provenance": "reused"
+  },
+  "R2_deep_night_low": {
+    "source_run": "2026-12-09_19_02",
+    "provenance": "new"
+  },
+  "R2_day_high": {
+    "source_run": "2026-12-09_14_32",
+    "provenance": "reused"
+  },
+  "R2_deep_night_high": {
+    "source_run": "2026-12-09_19_02",
+    "provenance": "new"
+  },
+  "R3_day_low": {
+    "source_run": "2026-12-09_14_32",
+    "provenance": "reused"
+  },
+  "R3_deep_night_low": {
+    "source_run": "2026-12-09_19_02",
+    "provenance": "new"
+  },
+  "R3_day_high": {
+    "source_run": "2026-12-09_14_32",
+    "provenance": "reused"
+  },
+  "R3_deep_night_high": {
+    "source_run": "2026-12-09_19_02",
+    "provenance": "new"
+  }
+}
