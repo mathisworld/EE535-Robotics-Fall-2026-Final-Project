@@ -68,6 +68,22 @@ def lidar_ranges(cloud, bearings):
         values.append(float(np.median(horizontal[keep])) if keep.any() else np.nan)
     return values
 
+def event_window_bounds(times, cutoffs):
+    """Upper bounds directly on the packed timestamp field, without copying the stream."""
+    cutoffs=np.asarray(cutoffs,dtype=np.int64)
+    lower=np.zeros(cutoffs.shape,dtype=np.intp)
+    upper=np.full(cutoffs.shape,len(times),dtype=np.intp)
+    while True:
+        active=lower<upper
+        if not active.any():
+            return lower
+        mid=lower+(upper-lower)//2
+        ids=np.nonzero(active)
+        step_right=np.zeros_like(active)
+        step_right[ids]=times[mid[ids]]<=cutoffs[ids]
+        lower=np.where(step_right,mid+1,lower)
+        upper=np.where(active & ~step_right,mid,upper)
+
 def prepare(root,pilot=False):
     if (root/"sensors.json").exists():
         return read(root/"sensors.json")
@@ -153,8 +169,9 @@ def prepare(root,pilot=False):
             memory.append(float(blurred.mean(axis=(0,1))@LUMA))
     events=np.memmap(root/"events.bin",mode="r",dtype=EVENT,shape=(event_count,)) if event_count else np.empty(0,EVENT)
     times=events["t"]
-    for p in pairs:
-        a,b=np.searchsorted(times,[p["event_start_ns"],p["end_ns"]],side="right")
+    cutoffs=[[p["event_start_ns"],p["end_ns"]] for p in pairs]
+    for p,(a,b) in zip(pairs,event_window_bounds(times,cutoffs)):
+        a,b=int(a),int(b)
         p.update(event_begin=int(a),event_stop=int(b),on=int((events["p"][a:b]>0).sum()),off=int((events["p"][a:b]<0).sum()))
     save_rows(root/"alignment.csv",pairs)
     np.save(root/"observations.npy",np.asarray(raw_observations))

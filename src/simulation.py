@@ -178,9 +178,11 @@ def run(mode,out,route=None,light=None,speed=None):
                         if attempt==2:raise
                 # Score each completed flight before starting the next acquisition.
                 c.simPause(True)
+                c.simRunConsoleCommand("t.MaxFPS 5")
                 try:
                     evaluate_condition(name)
                 finally:
+                    c.simRunConsoleCommand("t.MaxFPS 120")
                     c.simPause(False)
     else:
         for name in names:
