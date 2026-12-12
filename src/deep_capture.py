@@ -6,7 +6,6 @@ import numpy as np
 from blocks_map import rotation
 from smoke import xyz, pose
 import time, json
-from msgpackrpc.error import RPCError
 
 
 class FlightStartError(RuntimeError):
@@ -21,6 +20,7 @@ def capture(run, name, route, pilot, *, scene_setup, step_s=.018):
     for part in ["left","right","depth","lidar"]:
         (path/part).mkdir(parents=True)
     a,c=connect(run)
+    from msgpackrpc.error import RPCError
     assert json.loads(c.getSettingsString())==read(run/"airsim_settings.json")
     commit_json(path/"waypoints.json",route)
     commit_json(path/"sources.json",dict(left="simGetImages front_center Scene",right="simGetImages stereo_right Scene",
