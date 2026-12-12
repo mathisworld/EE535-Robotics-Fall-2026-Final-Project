@@ -145,6 +145,10 @@ See the [72 localization results](reference_results/location_72.csv), [48 depth 
 
 Figure 3 uses T1 pair 90 and V3 pair 106, matched to the published RGB panels. Figure 4 uses the midpoint evaluation frame of each R2 flight. The views reproduce the comparisons with a documented frame choice. The repository supplies recorded acquisition poses and split metadata.
 
+### Fresh-flight limitations
+
+The Windows and WSL2 packages produced the same median luma in all 12 stationary view, lighting and region comparisons. During a new Windows R1 deep-night flight at 1 m/s, 32 samples of the integrated RGB input had a median frame mean of 16.18 DN, compared with 16.07 DN in the recording. Consecutive sharp frames changed more in the packaged game. On average, 33.34% of pixels crossed the 0.20 log-contrast threshold between sampled frames, compared with 1.05% in the original run. The complete fresh event stream contained 147,386,145 events versus 4,054,613 in the recording. E2DEPTH PF position RMSE changed from 1.691 m to 7.953 m. Use recorded replay for a numerical comparison with the paper. The specific source of the temporal rendering difference remains unresolved.
+
 ### Troubleshooting
 
 * CUDA unavailable: check the NVIDIA driver and GPU visibility before launching. The lock uses CUDA 12.4 wheels. Replay runs in FP32.

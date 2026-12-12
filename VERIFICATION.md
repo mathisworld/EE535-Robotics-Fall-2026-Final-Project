@@ -1,14 +1,18 @@
 # Reproduction coverage
 
-| Environment | Installation | Recorded flights | New AirSim flight |
-| --- | --- | --- | --- |
-| Windows 11 build 26100, RTX 3090 | Fresh Python 3.10.20 environment, lock-matching offline wheels, both pinned model source checkouts, compiled C++ ray caster. A separate cold Internet install failed to reach the package index. | All 12 flights, 10,624 evaluation times, four FP32 inference states, six localization methods. All 120 source-table rows matched at full stored precision. | BuildCookRun stopped at an access-denied error writing UnrealBuildTool's per-user XML cache. No validated A06 package. |
-| WSL2, Ubuntu-22.04 | Distro UID, Linux kernel 6.6.114.1-microsoft-standard-WSL2 and working directory on the Windows drive were measured. The WSL service denied the setup command (E_ACCESSDENIED). | Not run. Linux CUDA and shared-library execution remain unverified. | No validated A07 package. Guest rendering and guest-to-host simulator RPC were not tested. |
-| Native Ubuntu 22.04 | Not tested | Not tested | Not tested |
+Measured in independent Windows and WSL2 Ubuntu 22.04 checkouts, using anonymous downloads, the locked environment and a shared NVIDIA RTX 3090.
 
-The Windows checkout received only source-controlled code, installation media and required scientific inputs. Its virtual environment and ray-casting DLL were created in the clean test tree. Inference read the archived RGB exposures and event stream, and PF replay read the timestamped commands and observations. The recorded flight archive starts after stereo matching, LiDAR projection and shutter integration. The build did not retrain a model.
+| Environment | Matched source rows | Matched printed values | Paired paper figures (PNG/PDF) | New flights collected / scored |
+|---|---:|---:|---:|---:|
+| windows | 120/120 | 192/192 | 5/5 | 2/12, 2/12 |
+| ubuntu | 120/120 | 192/192 | 5/5 | 1/12, 1/12 |
 
-The two selected local checkpoints matched the registered SHA-256 hashes and ran in inference. Anonymous Internet download tests for both Drive links ended with a connection refusal before file transfer. Public A01 access remains pending. Windows recorded replay achieved Level 2 with manually staged assets. Independent acquisition on either OS requires a validated world package.
+Windows evaluated 10,624 scoring times. Maximum pre-rounding differences from the reference were 0 m for planar position RMSE and 0 m for common-pixel depth RMSE.
 
-The paper launcher writes raw reference differences to reference_comparison.csv, each comparison with a printed manuscript value to paper_results_comparison.csv and all four R3 observation-switch replays to r3_switch.csv. Figures regenerate from original sensor observations, fresh model arrays and fresh trajectories.
+WSL2 evaluated 10,624 scoring times. Maximum pre-rounding differences from the reference were 2.22e-15 m for planar position RMSE and 0 m for common-pixel depth RMSE.
 
+Both packaged games passed the scene, sensor and paired stationary lighting checks. Linux RPC port ownership was checked against the running packaged ELF. The README describes the temporal image difference measured during the new Windows deep-night flight.
+
+The source rows comprise 72 localization and 48 depth rows. Printed values use the precision of Tables I–V and the accompanying text. The archived exposure-integrated RGB, event stream, GT depth, poses, commands and range observations are inputs to fresh inference and PF runs. New flights start with sensor acquisition in the packaged game.
+
+Native Ubuntu execution: **NOT TESTED**.
