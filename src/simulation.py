@@ -88,7 +88,7 @@ def world(out,bright=False):
                     if "pid="+str(proc.pid)+"," not in listener:raise RuntimeError("Linux process does not own the AirSim RPC port")
                     evidence.update(executable=str(executable),listener=listener)
                 commit_json(out/"world_check.json",evidence)
-            yield a,c
+            yield a,c,proc
         finally:
             if proc.poll() is None:
                 try:
@@ -98,17 +98,21 @@ def world(out,bright=False):
 
 def launch(out,check=False):
     from deep_scene import measure
-    with world(out) as (air,client):
+    with world(out) as (air,client,game):
         client.simPause(False);client.reset();client.enableApiControl(True,**OPT);client.armDisarm(True,**OPT);client.takeoffAsync(**OPT).join()
         try:
             passed,_=measure(air,client,out/f"stationary_{time.time_ns()}",PRESETS["deep_night"],apply)
             if not passed:raise RuntimeError("Stationary lighting thresholds failed")
             if check:return
             print("RPC, cameras, LiDAR, mapped objects and day/night checks passed. Press Ctrl+C to stop Blocks.",flush=True)
-            while True:time.sleep(1)
+            try:
+                while game.poll() is None:time.sleep(.5)
+            except KeyboardInterrupt:
+                pass
         finally:
-            client.simPause(False)
-            client.enableApiControl(False,**OPT)
+            if game.poll() is None:
+                client.simPause(False)
+                client.enableApiControl(False,**OPT)
 
 def run(mode,out,route=None,light=None,speed=None):
     if mode!="evaluate":package()
@@ -138,7 +142,7 @@ def run(mode,out,route=None,light=None,speed=None):
     epochs={m:read(DATA/m/"selection.json")["selected_epoch"] if custom else weights()[m]["selected"]["epoch"] for m in sel}
     raymap=FastMap(out/"native")
     if mode!="evaluate":
-        with world(out) as (a,c):
+        with world(out) as (a,c,_):
             c.simPause(False);c.reset();c.enableApiControl(True,**OPT);c.armDisarm(True,**OPT);c.takeoffAsync(**OPT).join()
             try:
                 passed,_=deep_scene.measure(a,c,out/f"pilot_{time.time_ns()}",PRESETS["deep_night"],apply)
