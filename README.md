@@ -130,7 +130,7 @@ Depth RMSE in metres, averaged over the three route RMSEs:
 
 For deep night at 3 m/s, mean planar position RMSE was 3.270 m with commands alone, 2.244 m with GT-depth PF, 2.552 m with LiDAR PF, 3.020 m with stereo PF, 3.550 m with Monodepth2 PF and 3.522 m with E2DEPTH PF.
 
-See the [72 localization results](reference_results/location_72.csv), [48 depth results](reference_results/depth_four_state_48.csv), [route means](reference_results/pretrained_depth_rmse_matrix.csv), [collection routes](reference_results/data_collection_four_panels.png), and [representative depth comparison](reference_results/R1_deep_night_high_depth_comparison.png). See [verification](VERIFICATION.md) for what was run on each platform. Platform-specific validation results, measured differences and new-flight coverage are recorded in [VERIFICATION.md](VERIFICATION.md).
+See the [72 localization results](reference_results/location_72.csv), [48 depth results](reference_results/depth_four_state_48.csv), [route means](reference_results/pretrained_depth_rmse_matrix.csv), [collection routes](reference_results/data_collection_four_panels.png), and [representative depth comparison](reference_results/R1_deep_night_high_depth_comparison.png). Platform-specific validation results, measured differences and new-flight coverage are recorded in [VERIFICATION.md](VERIFICATION.md).
 
 ### Reading the generated output
 

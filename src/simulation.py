@@ -132,6 +132,11 @@ def run(mode,out,route=None,light=None,speed=None):
         names=[n for n in names if (not route or n.split("_",1)[0]==route) and
                (not speed or n.rsplit("_",1)[1]==speed) and (not light or n.split("_",1)[1].rsplit("_",1)[0]==light)]
     if mode=="smoke":names=["R1_day_high","R1_deep_night_high"]
+    if mode=="evaluate" and not all((out/"conditions"/n/"captured.json").is_file() for n in names):
+        raise RuntimeError("evaluate requires completed outputs/reflight flight logs; run reflight first.")
+    init,sel=models(False),models(True,custom)
+    epochs={m:read(DATA/m/"selection.json")["selected_epoch"] if custom else weights()[m]["selected"]["epoch"] for m in sel}
+    raymap=FastMap(out/"native")
     if mode!="evaluate":
         with world(out) as (a,c):
             c.simPause(False);c.reset();c.enableApiControl(True,**OPT);c.armDisarm(True,**OPT);c.takeoffAsync(**OPT).join()
@@ -147,12 +152,15 @@ def run(mode,out,route=None,light=None,speed=None):
                     plan["commands"]=[v for v in plan["commands"] if v["offset_ns"]<plan["duration_ns"]]
                 route=dict(routes[r],light=light,speed_class=speed,recipe=plan,exposure_ns=plan["exposure_ns"])
                 capture(out,name,route,False,step_s=.018,scene_setup=lambda c,p:apply(c,PRESETS[light],p/"lighting.json"))
-    if mode=="evaluate" and not all((out/"conditions"/n/"captured.json").is_file() for n in names):
-        raise RuntimeError("evaluate requires completed outputs/reflight flight logs; run reflight first.")
-    init,sel=models(False),models(True,custom)
-    epochs={m:read(DATA/m/"selection.json")["selected_epoch"] if custom else weights()[m]["selected"]["epoch"] for m in sel}
-    raymap=FastMap(out/"native")
-    for n in names:details(out/"conditions"/n,init,sel,raymap,False,epochs)
+                # Score each completed flight before starting the next acquisition.
+                c.simPause(True)
+                try:
+                    details(out/"conditions"/name,init,sel,raymap,False,epochs)
+                finally:
+                    c.simPause(False)
+    else:
+        for name in names:
+            details(out/"conditions"/name,init,sel,raymap,False,epochs)
     summarize(out,names,False)
     from route_plot import plot
     plot(out,names)
