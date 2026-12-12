@@ -54,7 +54,7 @@ def world(out,bright=False):
         proc=subprocess.Popen(command,cwd=exe.parent,stdout=log,stderr=subprocess.STDOUT)
         c=None
         try:
-            deadline=time.monotonic()+150
+            deadline=time.monotonic()+float(os.environ.get("EE535_RPC_STARTUP_SECONDS","600"))
             while time.monotonic()<deadline and proc.poll() is None:
                 with socket.socket() as s:
                     if s.connect_ex(("127.0.0.1",PORT))==0:break
@@ -91,10 +91,19 @@ def world(out,bright=False):
             yield a,c,proc
         finally:
             if proc.poll() is None:
-                try:
-                    if c is None:c=connect(out)[1]
-                    c.simPause(False);c.simRunConsoleCommand("quit");proc.wait(20)
-                except Exception:proc.terminate();proc.wait()
+                if c is not None:
+                    try:
+                        c.simPause(False)
+                        c.simRunConsoleCommand("quit")
+                        proc.wait(30)
+                    except Exception:
+                        pass
+                if proc.poll() is None:
+                    if os.name=="nt":
+                        subprocess.run(["taskkill","/PID",str(proc.pid),"/T","/F"],capture_output=True)
+                    else:
+                        proc.terminate()
+                    proc.wait(timeout=30)
 
 def launch(out,check=False):
     from deep_scene import measure
@@ -138,9 +147,15 @@ def run(mode,out,route=None,light=None,speed=None):
     if mode=="smoke":names=["R1_day_high","R1_deep_night_high"]
     if mode=="evaluate" and not all((out/"conditions"/n/"captured.json").is_file() for n in names):
         raise RuntimeError("evaluate requires completed outputs/reflight flight logs; run reflight first.")
-    init,sel=models(False),models(True,custom)
-    epochs={m:read(DATA/m/"selection.json")["selected_epoch"] if custom else weights()[m]["selected"]["epoch"] for m in sel}
-    raymap=FastMap(out/"native")
+    nets=None
+    def evaluate_condition(name):
+        nonlocal nets
+        if nets is None:
+            initial,selected=models(False),models(True,custom)
+            epochs={m:read(DATA/m/"selection.json")["selected_epoch"] if custom else weights()[m]["selected"]["epoch"] for m in selected}
+            nets=(initial,selected,FastMap(out/"native"),epochs)
+        initial,selected,raymap,epochs=nets
+        details(out/"conditions"/name,initial,selected,raymap,False,epochs)
     if mode!="evaluate":
         with world(out) as (a,c,_):
             c.simPause(False);c.reset();c.enableApiControl(True,**OPT);c.armDisarm(True,**OPT);c.takeoffAsync(**OPT).join()
@@ -159,12 +174,12 @@ def run(mode,out,route=None,light=None,speed=None):
                 # Score each completed flight before starting the next acquisition.
                 c.simPause(True)
                 try:
-                    details(out/"conditions"/name,init,sel,raymap,False,epochs)
+                    evaluate_condition(name)
                 finally:
                     c.simPause(False)
     else:
         for name in names:
-            details(out/"conditions"/name,init,sel,raymap,False,epochs)
+            evaluate_condition(name)
     summarize(out,names,False)
     from route_plot import plot
     plot(out,names)
