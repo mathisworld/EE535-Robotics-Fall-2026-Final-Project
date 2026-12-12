@@ -39,7 +39,7 @@ We compare monocular RGB and synthetic event depth on three held-out drone route
 | Windows simulator | D3D11 graphics driver, Microsoft Visual C++ v14 x64 Redistributable, DirectX June 2010 legacy runtime |
 | WSL2 simulator | Ubuntu 22.04 x86-64, WSLg, X11, Vulkan loader, `/dev/dxg` and host graphics libraries in `/usr/lib/wsl/lib`. The A07 launcher selects its bundled Mesa Dozen driver and synchronizes the skylight capture. Leave `VK_ICD_FILENAMES` and `VK_DRIVER_FILES` unset for this setup. |
 | Native Linux | The packaged ELF uses the system Vulkan ICD on native systems. Native Ubuntu execution is **NOT TESTED**. |
-| Storage | Allow at least 30 GB free for paper replay as a planning estimate, plus space for the uv cache. Four FP32 predictions span about 6.3 GB, and the input archive expands to 2.46 GB. New flights also retain sharp stereo frames, raw depths and point clouds. Reserve additional space for reflight. |
+| Storage | Allow at least 30 GB free for paper replay, plus the uv cache. Four FP32 predictions span about 6.3 GB, and the input archive expands to 2.46 GB. A complete Windows run generated 8.77 GB under `outputs/paper/` and another 23.27 GB under `outputs/reflight/`. Reserve at least 25 GB extra for one 12-flight campaign. Event volume and retries can increase this requirement. |
 
 On Ubuntu install the compiler and game runtimes once, as applicable:
 
