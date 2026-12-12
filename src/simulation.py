@@ -107,8 +107,10 @@ def world(out,bright=False):
 
 def launch(out,check=False):
     from deep_scene import measure
+    from deep_capture import reset_for_takeoff
     with world(out) as (air,client,game):
-        client.simPause(False);client.reset();client.enableApiControl(True,**OPT);client.armDisarm(True,**OPT);client.takeoffAsync(**OPT).join()
+        reset_for_takeoff(client)
+        client.enableApiControl(True,**OPT);client.armDisarm(True,**OPT);client.takeoffAsync(**OPT).join()
         try:
             passed,_=measure(air,client,out/f"stationary_{time.time_ns()}",PRESETS["deep_night"],apply)
             if not passed:raise RuntimeError("Stationary lighting thresholds failed")
@@ -125,7 +127,7 @@ def launch(out,check=False):
 
 def run(mode,out,route=None,light=None,speed=None):
     from training import train,collect
-    from deep_capture import capture,FlightStartError
+    from deep_capture import capture,FlightStartError,reset_for_takeoff
     import deep_scene
     from paper import models,details,summarize
     from tune_pf import FastMap
@@ -164,7 +166,8 @@ def run(mode,out,route=None,light=None,speed=None):
             pending.append(name)
     if pending:
         with world(out) as (a,c,_):
-            c.simPause(False);c.reset();c.enableApiControl(True,**OPT);c.armDisarm(True,**OPT);c.takeoffAsync(**OPT).join()
+            reset_for_takeoff(c)
+            c.enableApiControl(True,**OPT);c.armDisarm(True,**OPT);c.takeoffAsync(**OPT).join()
             try:
                 passed,_=deep_scene.measure(a,c,out/f"pilot_{time.time_ns()}",PRESETS["deep_night"],apply)
                 if not passed:raise RuntimeError("Stationary camera brightness gate failed; see pilot brightness.csv")

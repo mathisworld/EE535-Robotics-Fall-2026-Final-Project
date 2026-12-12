@@ -11,6 +11,22 @@ import time, json
 class FlightStartError(RuntimeError):
     """The simulator did not reach the pre-evaluation launch state."""
 
+def reset_for_takeoff(client):
+    client.simPause(False)
+    client.reset()
+    start=int(client.getMultirotorState(**OPT).timestamp)
+    deadline=time.monotonic()+60
+    while True:
+        state=client.getMultirotorState(**OPT)
+        elapsed=(int(state.timestamp)-start)*1e-9
+        speed=float(np.linalg.norm(xyz(state.kinematics_estimated.linear_velocity)))
+        # MultirotorApiBase::takeoff rejects estimated speeds above 0.05 m/s.
+        if elapsed>=.6 and speed<=.05:
+            return dict(sim_time_since_reset_s=elapsed,estimated_speed_m_s=speed)
+        if time.monotonic()>=deadline:
+            raise FlightStartError(f"Vehicle did not settle after reset: {elapsed:.3f} simulated seconds, {speed:.4f} m/s")
+        time.sleep(.05)
+
 def capture(run, name, route, pilot, *, scene_setup, step_s=.018):
     root = run/("pilot" if pilot else "conditions")/name
     root.mkdir(parents=True, exist_ok=True)
@@ -34,14 +50,11 @@ def capture(run, name, route, pilot, *, scene_setup, step_s=.018):
     seq=[(row['phase'],row['vx_m_s'],row['vy_m_s'],row['yaw_deg'],row['duration_s']) for row in original]
     yaw=seq[0][3]
     start=route["xy"][0]
-    c.simPause(False)
-    c.reset()
-    reset_ns=int(c.getMultirotorState(**OPT).timestamp)
-    deadline=time.monotonic()+60
-    while int(c.getMultirotorState(**OPT).timestamp)-reset_ns < 600_000_000:
-        if time.monotonic()>=deadline:
-            raise FlightStartError("Simulation clock did not advance 0.6 s after reset")
-        time.sleep(.05)
+    try:
+        commit_json(path/"preflight.json",reset_for_takeoff(c))
+    except FlightStartError as error:
+        commit_json(path/"failure.json",dict(error=repr(error)))
+        raise
     scene_setup(c,path)
     c.enableApiControl(True,**OPT)
     armed=c.armDisarm(True,**OPT)
