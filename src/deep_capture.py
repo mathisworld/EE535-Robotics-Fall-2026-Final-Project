@@ -17,6 +17,7 @@ def capture(run, name, route, pilot, *, scene_setup, step_s=.018):
     if (root/"captured.json").exists():
         return
     path=root/f"take_{len(list(root.glob('take_*')))+1:02}"
+    print(f"Starting {name} ({path.name})",flush=True)
     for part in ["left","right","depth","lidar"]:
         (path/part).mkdir(parents=True)
     a,c=connect(run)
@@ -100,6 +101,7 @@ def capture(run, name, route, pilot, *, scene_setup, step_s=.018):
         origin=None
         i=0
         previous=-1
+        next_progress=.25
         scan_ns=None
         t=c.getMultirotorState(**OPT).timestamp
         preroll=t
@@ -109,6 +111,9 @@ def capture(run, name, route, pilot, *, scene_setup, step_s=.018):
                     origin=t
                 if origin is not None:
                     elapsed=(t-origin)*1e-9
+                    if elapsed>=next_progress*ends[-1] and next_progress<1:
+                        print(f"{name} {next_progress:.0%}: {i} frames, {elapsed:.1f} simulated seconds",flush=True)
+                        next_progress+=.25
                     k=min(int(np.searchsorted(ends,elapsed,side="right")),len(seq)-1)
                     if previous!=k:
                         tag,vx,vy,heading,duration=seq[k]
