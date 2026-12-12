@@ -24,7 +24,17 @@ def connect(run):
             tcp.msgpack=SimpleNamespace(Packer=lambda encoding,default:msgpack.Packer(default=default,use_bin_type=True),
                                         Unpacker=lambda encoding:msgpack.Unpacker(raw=False,strict_map_key=False))
     c=airsim.MultirotorClient(port=PORT,timeout_value=45)
-    assert c.ping() and "Drone1" in c.listVehicles() and c.simListSceneObjects("OrangeBall")
+    deadline=time.monotonic()+60
+    while True:
+        responsive=c.ping()
+        vehicles=c.listVehicles() if responsive else []
+        marker=c.simListSceneObjects("OrangeBall") if "Drone1" in vehicles else []
+        if responsive and "Drone1" in vehicles and marker:
+            break
+        if time.monotonic()>=deadline:
+            c.client.close()
+            raise RuntimeError(f"Blocks RPC opened before the required scene was ready: ping={responsive}, vehicles={vehicles}, OrangeBall={marker}")
+        time.sleep(.25)
     c.client._transport._sockets[0]._stream.set_nodelay(True)
     assert json.loads(c.getSettingsString()).get("ApiServerPort")==PORT
     return airsim,c
