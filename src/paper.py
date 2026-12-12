@@ -107,7 +107,7 @@ def summarize(out,names,paper):
                     row[f"{model}_epoch{epoch}_mean_route_common_rmse_m"]=float(np.mean(values))
             matrix.append(row)
     save_rows(out/"pretrained_depth_rmse_matrix.csv",matrix)
-    if paper:compare(out,names)
+
 
 def compare(out,names=None):
     audits=[];maxdiff={}; failures=[]
@@ -141,7 +141,7 @@ def compare(out,names=None):
         maxdiff[table]=maximum
     save_rows(out/"reference_comparison.csv",audits)
     commit_json(out/"verification.json",dict(rows=len(audits),different_rows=len(failures),maximum_absolute_difference=maxdiff))
-    if failures:raise RuntimeError(f"{len(failures)} reference rows differ. See {out/'reference_comparison.csv'}")
+    return len(failures)
 
 def run(out,route=None,light=None,speed=None,model=None):
     assert config("pf.json")==CONFIG
@@ -196,7 +196,9 @@ def run(out,route=None,light=None,speed=None,model=None):
     from route_plot import plot
     plot(out,names)
     summarize(out,names,True)
+    differences=compare(out,names)
     if len(names)==12:
         from manuscript import evaluate
         evaluate(out,native,sel)
+    if differences:raise RuntimeError(f"{differences} reference rows differ. See {out/'reference_comparison.csv'}")
 

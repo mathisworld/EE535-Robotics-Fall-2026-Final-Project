@@ -12,15 +12,19 @@ def plot(out,names):
     for path in sorted((ROOT/"config/collection_tracks").glob("*.csv")):
         rows=csv_rows(path)
         groups[path.stem.startswith("V")].append(np.array([[float(r["x_m"]),float(r["y_m"])] for r in rows]))
-    for n in names:
-        if n.endswith("_day_low"):
-            rows=csv_rows(out/"conditions"/n/"gt_trajectory.csv")
-            groups[2].append(np.array([[float(r["x_m"]),float(r["y_m"])] for r in rows if r["evaluation"]=="1"]))
+    final_names=[]
+    for route in sorted({name.split("_")[0] for name in names}):
+        candidates=[name for name in names if name.startswith(route+"_")]
+        name=next((n for n in candidates if n.endswith("_day_low")),candidates[0])
+        final_names.append(name)
+        rows=csv_rows(out/"conditions"/name/"gt_trajectory.csv")
+        groups[2].append(np.array([[float(r["x_m"]),float(r["y_m"])] for r in rows if r["evaluation"]=="1"]))
+    final_title="Final daylight, 1 m/s" if all(n.endswith("_day_low") for n in final_names) else ", ".join(final_names)
     objects=read(MAP)["objects"]
     xy=np.concatenate([np.array(o["xy"]) for o in objects]+sum(groups,[]))
     lim=[xy[:,1].min()-3,xy[:,1].max()+3,xy[:,0].min()-3,xy[:,0].max()+3]
     fig,axes=plt.subplots(2,2,figsize=(11,9),layout="constrained")
-    for idx,(ax,title) in enumerate(zip(axes.flat,["Bright training","Bright validation","Final daylight, 1 m/s","All routes"])):
+    for idx,(ax,title) in enumerate(zip(axes.flat,["Bright training","Bright validation",final_title,"All routes"])):
         base(ax,objects,lim)
         for i,group in enumerate(groups):
             if idx in (i,3):

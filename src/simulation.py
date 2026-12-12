@@ -18,7 +18,7 @@ def apply(c,preset,dest):
     receipt=dest.with_name(dest.stem+f"_{time.time_ns()}.json")
     cmd=f'ee535.Light "{(CONFIG_DIR/"illumination.json").as_posix()}" {key} "{receipt.as_posix()}"'
     if not c.simRunConsoleCommand(cmd):raise RuntimeError("Blocks rejected the runtime lighting command")
-    deadline=time.monotonic()+5
+    deadline=time.monotonic()+30
     while not receipt.is_file() and time.monotonic()<deadline:time.sleep(.05)
     if not receipt.is_file():
         raise RuntimeError("The running Blocks binary did not acknowledge the runtime lighting command.")
@@ -37,10 +37,22 @@ def world(out,bright=False):
     if not (codec/"msgpack").is_dir():
         subprocess.run(["uv","pip","install","--target",str(codec),"msgpack==1.1.2"],check=True,cwd=ROOT)
     settings=out/"airsim_settings.json"
-    shutil.copyfile(CONFIG_DIR/("airsim_bright.json" if bright else "airsim_settings.json"),settings)
+    packaged = exe.parent/"EE535"/"airsim_settings.json"
+    if read(packaged)!=config("airsim_settings.json"):
+        raise RuntimeError("Packaged AirSim settings differ from the release configuration")
+    shutil.copyfile(CONFIG_DIR/"airsim_bright.json" if bright else packaged,settings)
+    if bright:
+        binary = exe.parent/("Blocks/Binaries/Win64/Blocks.exe" if os.name=="nt" else "Blocks/Binaries/Linux/Blocks")
+        command=[str(binary),"-windowed","-ResX=640","-ResY=360","-nosound","-NoVSync","-unattended","-settings="+str(settings)]
+    elif os.name=="nt":
+        command=[os.environ["COMSPEC"],"/d","/c","call",exe.name]
+    else:
+        command=["bash",str(exe)]
+    command += ["-abslog="+str(out/"unreal.log"),"-userdir="+str(out/"user")]
+    commit_json(out/"launch.json",dict(launcher=str(exe),command=command,world_sha256=exe.parent.parent.name))
     with (out/"world_stdout.log").open("w") as log:
-        proc=subprocess.Popen([str(exe),"-windowed","-ResX=384","-ResY=216","-nosound","-NoVSync","-unattended",
-            "-settings="+str(settings),"-ExecCmds=t.IdleWhenNotForeground 0,t.MaxFPS 120,r.MotionBlurQuality 0","-abslog="+str(out/"unreal.log")],cwd=exe.parent,stdout=log,stderr=subprocess.STDOUT)
+        proc=subprocess.Popen(command,cwd=exe.parent,stdout=log,stderr=subprocess.STDOUT)
+        c=None
         try:
             deadline=time.monotonic()+150
             while time.monotonic()<deadline and proc.poll() is None:
@@ -50,7 +62,8 @@ def world(out,bright=False):
             else:raise RuntimeError("Blocks RPC startup failed. See "+str(out/"unreal.log"))
             a,c=connect(out)
             if json.loads(c.getSettingsString())!=read(settings):raise RuntimeError("Blocks loaded different vehicle settings.")
-            missing = [o["name"] for o in config("map.json")["objects"] if not c.simListSceneObjects("^"+o["name"]+"$")]
+            scene=set(c.simListSceneObjects(".*"))
+            missing = [o["name"] for o in config("map.json")["objects"] if o["name"] not in scene]
             if missing:raise RuntimeError(f"Mapped obstacles missing from Blocks: {missing}")
             if not bright:
                 cam = c.simGetImages([a.ImageRequest("front_center",0,False,True),
@@ -61,26 +74,43 @@ def world(out,bright=False):
                     raise RuntimeError("Blocks camera geometry or timestamps differ from the experiment")
                 if not lidar.time_stamp or len(lidar.point_cloud)<3:
                     raise RuntimeError("No timestamped XYZ return from FrontLidar")
+                pose=c.simGetVehiclePose(**OPT)
+                for i,channel in enumerate(("front_center","stereo_right")):
+                    (out/(channel+".png")).write_bytes(cam[i].image_data_uint8)
+                evidence=dict(settings_match=True,verified_obstacles=len(config("map.json")["objects"]),timestamps=[v.time_stamp for v in cam],
+                              depth_values=len(cam[2].image_data_float),lidar_ns=lidar.time_stamp,lidar_points=len(lidar.point_cloud)//3,
+                              initial_pose_m=pose.position.to_numpy_array().tolist(),pid=proc.pid)
+                if os.name!="nt":
+                    from pathlib import Path
+                    executable=Path(f"/proc/{proc.pid}/exe").resolve()
+                    if executable!=(exe.parent/"Blocks/Binaries/Linux/Blocks").resolve():raise RuntimeError(f"Unexpected server executable {executable}")
+                    listener=subprocess.check_output(["ss","-ltnp","sport = :41471"],text=True)
+                    if "pid="+str(proc.pid)+"," not in listener:raise RuntimeError("Linux process does not own the AirSim RPC port")
+                    evidence.update(executable=str(executable),listener=listener)
+                commit_json(out/"world_check.json",evidence)
             yield a,c
         finally:
             if proc.poll() is None:
-                try:connect(out)[1].simRunConsoleCommand("quit");proc.wait(15)
+                try:
+                    if c is None:c=connect(out)[1]
+                    c.simPause(False);c.simRunConsoleCommand("quit");proc.wait(20)
                 except Exception:proc.terminate();proc.wait()
 
-def launch(out):
+def launch(out,check=False):
     from deep_scene import measure
     with world(out) as (air,client):
-        client.enableApiControl(True,**OPT)
+        client.simPause(False);client.reset();client.enableApiControl(True,**OPT);client.armDisarm(True,**OPT);client.takeoffAsync(**OPT).join()
         try:
             passed,_=measure(air,client,out/f"stationary_{time.time_ns()}",PRESETS["deep_night"],apply)
             if not passed:raise RuntimeError("Stationary lighting thresholds failed")
+            if check:return
             print("RPC, cameras, LiDAR, mapped objects and day/night checks passed. Press Ctrl+C to stop Blocks.",flush=True)
             while True:time.sleep(1)
         finally:
             client.simPause(False)
             client.enableApiControl(False,**OPT)
 
-def run(mode,out):
+def run(mode,out,route=None,light=None,speed=None):
     if mode!="evaluate":package()
     from training import train,collect
     from deep_capture import capture
@@ -98,6 +128,9 @@ def run(mode,out):
     if mode=="evaluate":out=ROOT/"outputs/reflight"
     routes=config("routes.json")
     names=list(config("flight_provenance.json"))
+    if mode=="reflight":
+        names=[n for n in names if (not route or n.split("_",1)[0]==route) and
+               (not speed or n.rsplit("_",1)[1]==speed) and (not light or n.split("_",1)[1].rsplit("_",1)[0]==light)]
     if mode=="smoke":names=["R1_day_high","R1_deep_night_high"]
     if mode!="evaluate":
         with world(out) as (a,c):

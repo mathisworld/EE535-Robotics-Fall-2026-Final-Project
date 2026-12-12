@@ -53,7 +53,8 @@ def install_world(platform=None):
         raise FileNotFoundError(f"{entry['id']} {platform}: a cooked and validated package is pending. See README.md.")
     archive = fetch(entry)
     base = ROOT/"assets/worlds"/entry["sha256"]
-    exe_name = "Blocks.exe" if platform == "Win64" else "Blocks.sh"
+    launcher = Path(entry["launcher"])
+    binary = launcher.parent/entry["binary"]
     if not base.is_dir():
         base.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=base.parent) as tmp:
@@ -68,13 +69,15 @@ def install_world(platform=None):
                         if staging not in (staging/item.filename).resolve().parents:
                             raise ValueError(item.filename)
                         z.extract(item, staging)
-            if not list(staging.rglob(exe_name)):
-                raise ValueError(f"{exe_name} missing from {archive.name}")
+            if not all((staging/file).is_file() for file in (launcher, binary, launcher.parent/"EE535/airsim_settings.json")):
+                raise ValueError(f"Packaged launcher, binary or settings missing from {archive.name}")
             try:
                 staging.rename(base)
             except FileExistsError:
                 pass
-    exe = min(base.rglob(exe_name), key=lambda p:len(p.parts))
+    exe = base/launcher
+    if not exe.is_file() or not (base/binary).is_file():
+        raise FileNotFoundError(f"Incomplete world installation at {base}")
     if platform=="Linux" and os.name!="nt" and not os.access(exe,os.X_OK):
         raise PermissionError(f"Linux launcher lost its execute bit: {exe}")
     return exe

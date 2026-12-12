@@ -44,8 +44,14 @@ def _fetch(entry,base):
         actual=digest(p)
         if actual!=entry["sha256"]:raise ValueError(f"SHA-256 mismatch: {p} ({actual})")
     if path.is_file():
-        check(path)
-        return path
+        try:
+            check(path)
+        except ValueError:
+            rejected=path.with_name(path.name+".invalid-"+str(time.time_ns()))
+            path.rename(rejected)
+            print(f"Saved damaged download at {rejected}; fetching {entry['id']} again.",flush=True)
+        else:
+            return path
     url=entry["url"]
     if not url:raise FileNotFoundError(f"{entry.get('id', '')} URL is unset in config/external_assets.json. Place {entry['filename']} at {path}.")
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -64,11 +70,13 @@ def _fetch(entry,base):
                         raise RuntimeError("Download returned an HTML access or quota page for "+entry["filename"])
                     url=action+"?"+urllib.parse.urlencode(page.params)
                     continue
+                print(f"Downloading {entry['id']} {entry['filename']} ({entry['bytes']:,} bytes)",flush=True)
                 with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as output:
                     tmp=Path(output.name)
                     shutil.copyfileobj(response,output,1<<20)
                 check(tmp)
                 os.replace(tmp,path)
+                print(f"Verified {entry['id']} SHA-256 {entry['sha256']}",flush=True)
                 return path
         raise RuntimeError("No file returned")
     finally:
@@ -98,7 +106,11 @@ def repo(name,dest=None):
         subprocess.run(["git","-C",str(dest),"remote","add","origin",url],check=True)
     current=subprocess.run(["git","-C",str(dest),"rev-parse","--verify","HEAD"],capture_output=True,text=True)
     if current.returncode:
-        subprocess.run(["git","-C",str(dest),"fetch","--depth","1",url,rev],check=True)
+        fetch_args=["git","-C",str(dest),"fetch","--depth","1"]
+        if name=="AirSim":
+            subprocess.run(["git","-C",str(dest),"sparse-checkout","set","PythonClient"],check=True)
+            fetch_args.append("--filter=blob:none")
+        subprocess.run([*fetch_args,"origin",rev],check=True)
         subprocess.run(["git","-C",str(dest),"checkout","--detach",rev],check=True)
     head=subprocess.check_output(["git","-C",str(dest),"rev-parse","HEAD"],text=True).strip()
     if head!=rev:raise ValueError(f"{dest} requires revision {rev}, found {head}")

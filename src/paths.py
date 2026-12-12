@@ -16,5 +16,5 @@ def config(name):
 SCALES = config("meter_conversion.json")
 PRESETS = config("illumination.json")
 def airsim_root():
-    return Path(os.environ.get("AIRSIM_ROOT",ASSETS/"AirSim")).resolve()
+    return ASSETS/"AirSim"
 

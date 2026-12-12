@@ -169,4 +169,5 @@ def evaluate(out, raymap, models):
     figures(out)
     failures=[r for r in results if r["status"]!="PASS"]
     print(f"Manuscript: {len(results)-len(failures)}/{len(results)} printed values match. See paper_results_comparison.csv",flush=True)
+    if failures:raise RuntimeError(f"{len(failures)} manuscript values differ at published precision")
 

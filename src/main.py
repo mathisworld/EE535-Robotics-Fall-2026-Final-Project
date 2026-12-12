@@ -15,25 +15,30 @@ def main():
     parser.add_argument("--light",choices=["day","deep_night"])
     parser.add_argument("--speed",choices=["low","high"])
     parser.add_argument("--model",choices=["E2DEPTH","Monodepth2"])
+    parser.add_argument("--check",action="store_true",help="exit simulator mode after sensor and lighting validation")
     args=parser.parse_args()
+    if args.check and args.mode!="simulator":parser.error("--check requires simulator mode")
     selection=[args.route,args.light,args.speed,args.model]
-    if any(selection) and args.mode!="subset":parser.error("Filters require subset mode")
+    if any(selection) and args.mode not in ("subset","reflight"):parser.error("Filters require subset or reflight mode")
+    if args.mode=="reflight" and args.model:parser.error("Reflight evaluates both models together")
     if args.mode=="subset" and not any(selection):parser.error("Select a model, route, light, or speed")
-    if args.output and args.mode not in ("paper","subset"):parser.error("--output is supported by paper mode")
+    if args.output and args.mode not in ("paper","subset","reflight"):parser.error("--output requires paper, subset or reflight")
     start=time.monotonic()
     out=(args.output.resolve() if args.output else ROOT/"outputs"/args.mode)
     if args.mode=="subset" and not args.output:
         out=out/"_".join(v or "all" for v in selection)
+    if args.mode=="reflight" and any(selection) and not args.output:
+        out=out/"_".join(v or "all" for v in selection[:3])
     print(f"Mode: {args.mode}\nOutputs: {out}",flush=True)
     import torch
-    if not torch.cuda.is_available():raise RuntimeError("A CUDA-capable NVIDIA GPU and driver compatible with PyTorch cu124 are required.")
-    print("Python",sys.version.split()[0],"PyTorch",torch.__version__,"CUDA",torch.version.cuda,torch.cuda.get_device_name(),flush=True)
+    if args.mode!="simulator" and not torch.cuda.is_available():raise RuntimeError("A CUDA-capable NVIDIA GPU and driver compatible with PyTorch cu124 are required.")
+    print("Python",sys.version.split()[0],"PyTorch",torch.__version__,"CUDA",torch.version.cuda,(torch.cuda.get_device_name() if torch.cuda.is_available() else "CPU"),flush=True)
     if args.mode=="setup":
         from setup_assets import setup
         setup(args.target)
     elif args.mode=="simulator":
         from simulation import launch
-        launch(out)
+        launch(out,args.check)
     elif args.mode in ("paper","subset"):
         from paper import run
         run(out,*selection)
@@ -42,6 +47,6 @@ def main():
         train_check(out)
     else:
         from simulation import run
-        run(args.mode,out)
+        run(args.mode,out,route=args.route,light=args.light,speed=args.speed)
     print(f"Finished in {time.monotonic()-start:.1f} s. Outputs: {out}",flush=True)
 if __name__=="__main__":main()
