@@ -8,6 +8,9 @@ from smoke import xyz, pose
 import time, json
 
 
+class FlightStartError(RuntimeError):
+    """The simulator did not reach the pre-evaluation launch state."""
+
 def capture(run, name, route, pilot, *, scene_setup, step_s=.018):
     root = run/("pilot" if pilot else "conditions")/name
     root.mkdir(parents=True, exist_ok=True)
@@ -31,10 +34,15 @@ def capture(run, name, route, pilot, *, scene_setup, step_s=.018):
     start=route["xy"][0]
     c.simPause(False)
     c.reset()
-    time.sleep(.6)
+    reset_ns=int(c.getMultirotorState(**OPT).timestamp)
+    deadline=time.monotonic()+60
+    while int(c.getMultirotorState(**OPT).timestamp)-reset_ns < 600_000_000:
+        if time.monotonic()>=deadline:
+            raise FlightStartError("Simulation clock did not advance 0.6 s after reset")
+        time.sleep(.05)
     scene_setup(c,path)
     c.enableApiControl(True,**OPT)
-    c.armDisarm(True,**OPT)
+    armed=c.armDisarm(True,**OPT)
     phases=[]
     def phase(tag):
         st=c.getMultirotorState(**OPT)
@@ -43,15 +51,21 @@ def capture(run, name, route, pilot, *, scene_setup, step_s=.018):
         commit_json(path/"phases.json",phases)
     try:
         phase("takeoff_start")
-        c.takeoffAsync(timeout_sec=15,**OPT).join()
+        lift=c.takeoffAsync(timeout_sec=15,**OPT).get() if armed else False
         phase("takeoff_end")
+        rise=phases[0]["gt"]["xyz_m"][2]-phases[-1]["gt"]["xyz_m"][2]
+        commit_json(path/"takeoff_check.json",dict(armed=armed,takeoff_rpc=lift,rise_m=rise))
+        if not armed or rise<.30:
+            raise FlightStartError(f"Takeoff did not clear the ground: armed={armed}, RPC={lift}, rise={rise:.3f} m")
         phase("approach_start")
         c.simSetVehiclePose(a.Pose(a.Vector3r(*start,-2),a.to_quaternion(0,0,np.deg2rad(yaw))),True,**OPT)
         c.moveToPositionAsync(*start,-2,1,timeout_sec=12,yaw_mode=a.YawMode(False,yaw),**OPT).join()
         c.moveByVelocityZAsync(0,0,-2,1.5,yaw_mode=a.YawMode(False,yaw),**OPT).join()
         c.simPause(True)
         phase("approach_end")
-        assert np.linalg.norm(np.array(phases[-1]["gt"]["xyz_m"])-[*start,-2])<.8
+        start_error=np.linalg.norm(np.array(phases[-1]["gt"]["xyz_m"])-[*start,-2])
+        if start_error>=.8:
+            raise FlightStartError(f"Approach error before measurement: {start_error:.3f} m")
         camera=read(CONFIG_DIR/"camera.json")
         req=[a.ImageRequest(n,0,False,True) for n in ("front_center","stereo_right")]+[a.ImageRequest("front_center",1,True,False)]
         c.simGetImages(req,**OPT)

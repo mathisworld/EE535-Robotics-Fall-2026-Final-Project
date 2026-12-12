@@ -124,9 +124,8 @@ def launch(out,check=False):
                 client.enableApiControl(False,**OPT)
 
 def run(mode,out,route=None,light=None,speed=None):
-    if mode!="evaluate":package()
     from training import train,collect
-    from deep_capture import capture
+    from deep_capture import capture,FlightStartError
     import deep_scene
     from paper import models,details,summarize
     from tune_pf import FastMap
@@ -170,7 +169,13 @@ def run(mode,out,route=None,light=None,speed=None):
                     plan["duration_ns"]=min(plan["duration_ns"],4_000_000_000)
                     plan["commands"]=[v for v in plan["commands"] if v["offset_ns"]<plan["duration_ns"]]
                 route=dict(routes[r],light=light,speed_class=speed,recipe=plan,exposure_ns=plan["exposure_ns"])
-                capture(out,name,route,False,step_s=.018,scene_setup=lambda c,p:apply(c,PRESETS[light],p/"lighting.json"))
+                for attempt in range(3):
+                    try:
+                        capture(out,name,route,False,step_s=.018,scene_setup=lambda c,p:apply(c,PRESETS[light],p/"lighting.json"))
+                        break
+                    except FlightStartError as error:
+                        print(f"{name} preflight attempt {attempt+1}: {error}",flush=True)
+                        if attempt==2:raise
                 # Score each completed flight before starting the next acquisition.
                 c.simPause(True)
                 try:
