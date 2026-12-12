@@ -5,7 +5,7 @@ Measured in independent Windows and WSL2 Ubuntu 22.04 checkouts, using anonymous
 | Environment | Matched source rows | Matched printed values | Paired paper figures (PNG/PDF) | New flights collected / scored |
 |---|---:|---:|---:|---:|
 | windows | 120/120 | 192/192 | 5/5 | 12/12, 12/12 |
-| ubuntu | 120/120 | 192/192 | 5/5 | 1/12, 1/12 |
+| ubuntu | 120/120 | 192/192 | 5/5 | 4/12, 4/12 |
 
 Windows evaluated 10,624 scoring times. Maximum pre-rounding differences from the reference were 0 m for planar position RMSE and 0 m for common-pixel depth RMSE.
 
