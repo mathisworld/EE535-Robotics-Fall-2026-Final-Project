@@ -139,7 +139,6 @@ def run(mode,out,route=None,light=None,speed=None):
         if mode=="train":return
     if mode!="full":prepare_models()
     out.mkdir(parents=True,exist_ok=True)
-    if mode=="evaluate":out=ROOT/"outputs/reflight"
     routes=config("routes.json")
     names=list(config("flight_provenance.json"))
     if mode=="reflight":

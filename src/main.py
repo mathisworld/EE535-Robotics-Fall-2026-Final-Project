@@ -24,7 +24,8 @@ def main():
     if args.mode=="subset" and not any(selection):parser.error("Select a model, route, light, or speed")
     if args.output and args.mode not in ("paper","subset","reflight"):parser.error("--output requires paper, subset or reflight")
     start=time.monotonic()
-    out=(args.output.resolve() if args.output else ROOT/"outputs"/args.mode)
+    mode_dir="reflight" if args.mode=="evaluate" else args.mode
+    out=(args.output.resolve() if args.output else ROOT/"outputs"/mode_dir)
     if args.mode=="subset" and not args.output:
         out=out/"_".join(v or "all" for v in selection)
     if args.mode=="reflight" and any(selection) and not args.output:
