@@ -52,7 +52,7 @@ def install_world(platform=None):
     if not entry["sha256"] or not entry["bytes"]:
         raise FileNotFoundError(f"{entry['id']} {platform}: a cooked and validated package is pending. See README.md.")
     archive = fetch(entry)
-    base = ROOT/"assets/worlds"/entry["sha256"]
+    base = ROOT/entry["extracted_directory"]
     launcher = Path(entry["launcher"])
     binary = launcher.parent/entry["binary"]
     if not base.is_dir():
@@ -71,10 +71,13 @@ def install_world(platform=None):
                         z.extract(item, staging)
             if not all((staging/file).is_file() for file in (launcher, binary, launcher.parent/"EE535/airsim_settings.json")):
                 raise ValueError(f"Packaged launcher, binary or settings missing from {archive.name}")
+            (staging/"archive.sha256").write_text(entry["sha256"],encoding="ascii")
             try:
                 staging.rename(base)
             except FileExistsError:
                 pass
+    if (base/"archive.sha256").read_text(encoding="ascii")!=entry["sha256"]:
+        raise ValueError(f"Unexpected installed package in {base}")
     exe = base/launcher
     if not exe.is_file() or not (base/binary).is_file():
         raise FileNotFoundError(f"Incomplete world installation at {base}")

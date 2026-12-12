@@ -93,7 +93,7 @@
     "recorded_data": false,
     "simulation": true,
     "destination_directory": "downloads",
-    "extracted_directory": "assets/worlds/{sha256}",
+    "extracted_directory": "assets/worlds/813e5bc0c374",
     "launcher": "EE535-Blocks-Win64/Run-EE535.cmd",
     "binary": "Blocks/Binaries/Win64/Blocks.exe"
   },
@@ -109,7 +109,7 @@
     "recorded_data": false,
     "simulation": true,
     "destination_directory": "downloads",
-    "extracted_directory": "assets/worlds/{sha256}",
+    "extracted_directory": "assets/worlds/05caa9c93031",
     "launcher": "EE535-Blocks-Linux/Run-EE535.sh",
     "binary": "Blocks/Binaries/Linux/Blocks"
   }

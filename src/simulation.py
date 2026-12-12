@@ -49,7 +49,7 @@ def world(out,bright=False):
     else:
         command=["bash",str(exe)]
     command += ["-abslog="+str(out/"unreal.log"),"-userdir="+str(out/"user")]
-    commit_json(out/"launch.json",dict(launcher=str(exe),command=command,world_sha256=exe.parent.parent.name))
+    commit_json(out/"launch.json",dict(launcher=str(exe),command=command,world_sha256=(exe.parent.parent/"archive.sha256").read_text(encoding="ascii")))
     with (out/"world_stdout.log").open("w") as log:
         proc=subprocess.Popen(command,cwd=exe.parent,stdout=log,stderr=subprocess.STDOUT)
         c=None
