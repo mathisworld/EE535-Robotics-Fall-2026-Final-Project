@@ -197,4 +197,9 @@ def run(mode,out,route=None,light=None,speed=None):
     summarize(out,names,False)
     from route_plot import plot
     plot(out,names)
+    if len(names)==12 and mode in ('reflight','evaluate'):
+        from manuscript import evaluate
+        pilot=next((p.parent for p in sorted(out.glob('pilot_*/trial.json'),reverse=True) if read(p)['passed']),None)
+        if pilot is None:raise RuntimeError('A complete fresh evaluation requires its stationary lighting pilot')
+        evaluate(out,nets[2],nets[1],stationary_dir=pilot)
 

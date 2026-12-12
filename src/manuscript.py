@@ -71,7 +71,7 @@ def r2_bins(out):
     return rows
 
 
-def evaluate(out, raymap, models):
+def evaluate(out, raymap, models, stationary_dir=None):
     depth = csv_rows(out/"depth_four_state_summary.csv")
     positions = csv_rows(out/"location_summary.csv") + csv_rows(out/"location_72.csv")
     switches, early = r3_replay(out,raymap)
@@ -81,10 +81,11 @@ def evaluate(out, raymap, models):
         ref = float(paper_value)
         digits = len(str(paper_value).partition(".")[2])
         delta = abs(float(actual)-ref)
+        status="MEASURED" if stationary_dir else ("PASS" if format(float(actual),f".{digits}f")==format(ref,f".{digits}f") else "FAIL")
         results.append(dict(experiment=experiment, model=model, route=route, light=light, speed=speed,
                             metric=metric, paper_value=paper_value, reproduced_value=actual, absolute_error=delta,
                             relative_error=(delta/abs(ref) if ref else ""), printed_decimals=digits,
-                            status="PASS" if format(float(actual),f".{digits}f")==format(ref,f".{digits}f") else "FAIL"))
+                            status=status))
     for r in csv_rows(ROOT/"reference_results/manuscript_cells.csv"):
         model, route, light, speed = (r[k] for k in ("model","route","light","speed"))
         if r["experiment"]=="III":
@@ -129,15 +130,20 @@ def evaluate(out, raymap, models):
         for metric,ref,value in [("flights",n,len(counts)),("pairs",num,sum(counts))]:
             compare("II","dataset",split,"day" if split in ("train","validation") else split,"all",metric,str(ref),value)
     from sensor_table import measure
-    for name,metric,pub,actual in measure(out):
+    for name,metric,pub,actual in measure(out,stationary_dir):
         compare("I",name,"all","both","both",metric,pub,actual)
     for route,length in [("R1","55.2"),("R2","72.1"),("R3","59.1")]:
         points=np.array(config("routes.json")[route]["xy"])
         compare("IV-A", "planned flight",route,"both","both","length_m",length,np.linalg.norm(np.diff(points,axis=0),axis=1).sum())
     speeds=[]
     for name in config("flight_provenance.json"):
-        with np.load(ROOT/"config/flight_speeds"/(name+".npz")) as archive:
-            velocity=archive["velocity_ne_m_s"]
+        if stationary_dir:
+            flight=out/"conditions"/name
+            raw=flight/read(flight/"captured.json")["take"]
+            velocity=np.array([r["gt_velocity_m_s"][:2] for r in records(raw/"frames.jsonl") if r["evaluate"]])
+        else:
+            with np.load(ROOT/"config/flight_speeds"/(name+".npz")) as archive:
+                velocity=archive["velocity_ne_m_s"]
         speeds.append(dict(condition=name,samples=len(velocity),median_m_s=np.median(np.linalg.norm(velocity,axis=1))))
     save_rows(out/"flight_speed_medians.csv",speeds)
     high=[row["median_m_s"] for row in speeds if row["condition"].endswith("_high")]
@@ -145,7 +151,7 @@ def evaluate(out, raymap, models):
         compare("IV-A","measured velocity","all","both","high",label+"_route_median_m_s",pub,value)
     for row in speeds:
         if row["condition"].endswith("_low"):
-            compare("IV-A","measured velocity",row["condition"],"recorded","low","approx_median_m_s","0.99",row["median_m_s"])
+            compare("IV-A","measured velocity",row["condition"],"fresh" if stationary_dir else "recorded","low","approx_median_m_s","0.99",row["median_m_s"])
     counts=csv_rows(ROOT/"config/collection_counts.csv")
     for split,expected in [("train",[14,8,8]),("val",[3,2,1])]:
         for shape,n in zip(["straight","L","bypass"],expected):
@@ -166,7 +172,10 @@ def evaluate(out, raymap, models):
     compare("IV-D text","RGB minus events","Mean","deep_night","high","mean_pf_difference_m","0.028",mean["Monodepth2"]-mean["E2DEPTH"])
     save_rows(out/"paper_results_comparison.csv", results)
     from manuscript_figures import figures
-    figures(out)
+    figures(out,stationary_dir)
+    if stationary_dir:
+        print(f"Compared {len(results)} new-flight values with the paper. See paper_results_comparison.csv",flush=True)
+        return
     failures=[r for r in results if r["status"]!="PASS"]
     print(f"Manuscript: {len(results)-len(failures)}/{len(results)} printed values match. See paper_results_comparison.csv",flush=True)
     if failures:raise RuntimeError(f"{len(failures)} manuscript values differ at published precision")

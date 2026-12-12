@@ -57,7 +57,7 @@ The packaged UE 4.27.2 game supplies the Blocks map, AirSim runtime, scene mater
 | `paper` (default), `subset` | A01–A05, total 1,412,486,148 bytes | Run inference for the selected and official models and evaluate the recorded observations. Full replay covers all paper tables and figures. |
 | `simulator` | A06 on Windows, A07 on Linux | Validate the map and live sensors. Add `--check` to exit after the stationary daylight/deep-night test. |
 | `reflight` | A02–A05 and the current OS world | Check lighting and acquire real simulator measurements. Each completed take is reusable after an interruption. Use `--route`, `--light`, and `--speed` to select flights. |
-| `evaluate` | A02–A05 | Score complete fresh logs already in `outputs/reflight/conditions/`. |
+| `evaluate` | A02–A05 | Score the 12 completed fresh logs in `outputs/reflight/conditions/` and regenerate the manuscript comparisons using their stationary pilot. |
 | `smoke` | Same as reflight | Check lighting and acquire a short R1 high-speed segment in daylight and deep night. |
 | `train`, `full`, `train-check` | See the training section | Development tools for training or checkpoint checks. Paper replay uses the supplied weights. |
 
@@ -146,6 +146,8 @@ See the [72 localization results](reference_results/location_72.csv), [48 depth 
 Figure 3 uses T1 pair 90 and V3 pair 106, matched to the published RGB panels. Figure 4 uses the midpoint evaluation frame of each R2 flight. The views reproduce the comparisons with a documented frame choice. The repository supplies recorded acquisition poses and split metadata.
 
 ### Fresh-flight limitations
+
+A complete reflight also generates Tables I–V, the five figure subjects and a comparison with all 192 paper values. The stationary panels and flight velocities come from the new run. The training and validation examples in Figure 3 continue to describe the original training split. Fresh comparisons use the status `MEASURED` and report each numerical difference.
 
 The Windows and WSL2 packages produced the same median luma in all 12 stationary view, lighting and region comparisons. During a new Windows R1 deep-night flight at 1 m/s, 32 samples of the integrated RGB input had a median frame mean of 16.18 DN, compared with 16.07 DN in the recording. Consecutive sharp frames changed more in the packaged game. On average, 33.34% of pixels crossed the 0.20 log-contrast threshold between sampled frames, compared with 1.05% in the original run. The complete fresh event stream contained 147,386,145 events versus 4,054,613 in the recording. E2DEPTH PF position RMSE changed from 1.691 m to 7.953 m. Use recorded replay for a numerical comparison with the paper. The specific source of the temporal rendering difference remains unresolved.
 

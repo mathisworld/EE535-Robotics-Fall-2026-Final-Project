@@ -6,7 +6,7 @@ from event_depth import WINDOW,voxel,EVENT
 from final_sensors import LUMA
 from paths import ROOT,config
 
-def measure(out):
+def measure(out,stationary_dir=None):
     lidar=config("airsim_settings.json")["Vehicles"]["Drone1"]["Sensors"]["FrontLidar"]
     cams=config("airsim_settings.json")["Vehicles"]["Drone1"]["Cameras"]
     exposures={}
@@ -23,17 +23,19 @@ def measure(out):
            dict(source="LiDAR",capture=f"{lidar['NumberOfChannels']} layers, {lidar['Range']} m",sampling=f"{lidar['RotationsPerSecond']} rev/s",range_source="Central scan layer"),
            dict(source="GT depth",capture="Forward camera",sampling="At aligned RGB timestamp",range_source=config("camera.json")["depth_type"])]
     save_rows(out/"table_i_sensors.csv",table)
-    ref=ROOT/"reference_results"; measured=[]
+    ref=stationary_dir or ROOT/"reference_results"; measured=[]
+    masks=stationary_dir or ROOT/"config/static_masks"
     for pose in ("sky_obstacle","wall_ground"):
         for light in ("day","deep_night"):
             im=np.asarray(Image.open(ref/(pose+"_"+light+".png")).convert("RGB"))
             for region in ("sky","surface","ground"):
-                mask=np.asarray(Image.open(ROOT/"config/static_masks"/(pose+"_"+region+"_mask.png")))>0
+                mask=np.asarray(Image.open(masks/(pose+"_"+region+"_mask.png")))>0
                 vals=(im@LUMA)[mask]
                 measured.append(dict(view=pose,light=light,region=region,pixels=vals.size,median=float(np.median(vals)),
                                      p10=np.percentile(vals,10),p90=np.percentile(vals,90)))
     save_rows(out/"static_lighting_measurements.csv",measured)
-    expected={(x["view"],x["light"],x["region"]):float(x["median"]) for x in csv_rows(ref/"lighting_static_accepted.csv")}
+    receipt=ref/("brightness.csv" if stationary_dir else "lighting_static_accepted.csv")
+    expected={(x["view"],x["light"],x["region"]):float(x["median"]) for x in csv_rows(receipt)}
     for x in measured:
         if abs(expected[x["view"],x["light"],x["region"]]-x["median"])>1.e-8:raise ValueError(x)
     return [("RGB","day_exposure_ms","48",day),("RGB","night_exposure_ms","84",night),

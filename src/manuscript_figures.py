@@ -5,13 +5,13 @@ from PIL import Image
 from paths import ROOT
 from plot_style import paper_style
 
-def figures(out):
+def figures(out,stationary_dir=None):
     paper_style()
     def save(fig,name):
         for ext in ("png","pdf"):
             fig.savefig(out/(name+"."+ext),dpi=180)
         plt.close(fig)
-    ref=ROOT/"reference_results"
+    ref=stationary_dir or ROOT/"reference_results"
     fig,axes=plt.subplots(2,2,figsize=(7,4.7),layout="constrained")
     for row,pose in zip(axes,["sky_obstacle","wall_ground"]):
         for ax,light in zip(row,["day","deep_night"]):
