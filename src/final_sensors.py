@@ -6,7 +6,7 @@ from paths import MAP
 from blocks_map import rotation
 from collect_depth_split import commit_json
 from depth_pairs import save_rows
-from event_depth import EventCamera, EVENT, WINDOW, LINEAR
+from event_depth import EventCamera, WINDOW, LINEAR
 from f1_depth_pf import read, records, RayMap
 from paths import SPEED
 from split_baseline import ray_geometry
@@ -84,6 +84,11 @@ def event_window_bounds(times, cutoffs):
         lower=np.where(step_right,mid+1,lower)
         upper=np.where(active & ~step_right,mid,upper)
 
+def event_prefix_batch(events, cutoffs, prior_count, prior_on):
+    """Cumulative counts through each cutoff that falls within this rendered frame."""
+    offsets=event_window_bounds(events['t'],cutoffs)
+    return [(prior_count+int(i),prior_on+int(np.count_nonzero(events['p'][:i]>0))) for i in offsets]
+
 def prepare(root,pilot=False):
     if (root/"sensors.json").exists():
         return read(root/"sensors.json")
@@ -100,6 +105,10 @@ def prepare(root,pilot=False):
     origin=captured["start_ns"]
     targets=np.searchsorted(t,np.arange(origin,t[-1]+1,WINDOW,dtype=np.int64))
     assert len(np.unique(targets))==len(targets)
+    edges=np.column_stack((t[targets]-WINDOW,t[targets]))
+    cutoffs,inverse=np.unique(edges.ravel(),return_inverse=True)
+    prefixes=np.empty((len(cutoffs),2),dtype=np.int64)
+    edge=0
     indices=set(targets)
     _,angles,u,v,factors=ray_geometry(raw)
     camera=read(raw/"camera.json")
@@ -128,6 +137,10 @@ def prepare(root,pilot=False):
                 history.popleft()
             ev=sensor.update(left,now)
             stream.write(ev.tobytes())
+            stop=int(np.searchsorted(cutoffs,now,side='right'))
+            if stop>edge:
+                prefixes[edge:stop]=event_prefix_batch(ev,cutoffs[edge:stop],event_count,on)
+                edge=stop
             on+=int(np.count_nonzero(ev["p"]==1))
             event_count+=len(ev)
             recent[f["lidar_ns"]]=f["lidar"]
@@ -167,12 +180,10 @@ def prepare(root,pilot=False):
                             lidar_scan_ns=ns,lidar_age_ms=(now-ns)*1e-6 if ns is not None else "",lidar_reused=reused))
             raw_observations.append([disp,stereo,ranges,gt])
             memory.append(float(blurred.mean(axis=(0,1))@LUMA))
-    events=np.memmap(root/"events.bin",mode="r",dtype=EVENT,shape=(event_count,)) if event_count else np.empty(0,EVENT)
-    times=events["t"]
-    cutoffs=[[p["event_start_ns"],p["end_ns"]] for p in pairs]
-    for p,(a,b) in zip(pairs,event_window_bounds(times,cutoffs)):
-        a,b=int(a),int(b)
-        p.update(event_begin=int(a),event_stop=int(b),on=int((events["p"][a:b]>0).sum()),off=int((events["p"][a:b]<0).sum()))
+    assert edge==len(cutoffs) and len(pairs)==len(targets)
+    for p,(start,end) in zip(pairs,prefixes[inverse].reshape(-1,2,2)):
+        count,positive=end-start
+        p.update(event_begin=int(start[0]),event_stop=int(end[0]),on=int(positive),off=int(count-positive))
     save_rows(root/"alignment.csv",pairs)
     np.save(root/"observations.npy",np.asarray(raw_observations))
     cmds=list(records(raw/"commands.jsonl"))
