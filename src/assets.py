@@ -15,6 +15,9 @@ import urllib.parse
 import urllib.request
 from paths import ROOT, ASSETS, config
 
+class DownloadMismatch(ValueError):
+    """The complete response did not match the published file."""
+
 class Confirmation(html.parser.HTMLParser):
     def __init__(self):
         super().__init__()
@@ -40,13 +43,13 @@ def digest(path):
 def _fetch(entry,base):
     path=base/entry["path"]
     def check(p):
-        if p.stat().st_size!=entry["bytes"]:raise ValueError(f"Size mismatch: {p}")
+        if p.stat().st_size!=entry["bytes"]:raise DownloadMismatch(f"{entry['id']} expected {entry['bytes']} bytes, received {p.stat().st_size} at {p}")
         actual=digest(p)
-        if actual!=entry["sha256"]:raise ValueError(f"SHA-256 mismatch: {p} ({actual})")
+        if actual!=entry["sha256"]:raise DownloadMismatch(f"{entry['id']} SHA-256 mismatch: {p} ({actual})")
     if path.is_file():
         try:
             check(path)
-        except ValueError:
+        except DownloadMismatch:
             rejected=path.with_name(path.name+".invalid-"+str(time.time_ns()))
             path.rename(rejected)
             print(f"Saved damaged download at {rejected}; fetching {entry['id']} again.",flush=True)
@@ -88,7 +91,7 @@ def fetch(entry,base=ROOT):
             return _fetch(entry,base)
         except urllib.error.HTTPError as exc:
             if exc.code not in (408,429,500,502,503,504) or attempt==2:raise
-        except (urllib.error.URLError,TimeoutError,ConnectionError,http.client.IncompleteRead):
+        except (urllib.error.URLError,TimeoutError,ConnectionError,http.client.IncompleteRead,DownloadMismatch):
             if attempt==2:raise
         time.sleep(2**attempt)
 

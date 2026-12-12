@@ -14,72 +14,76 @@ We compare monocular RGB and synthetic event depth on three held-out drone route
 
 ## Quick Start
 
-| Goal | Windows PowerShell | Ubuntu x86-64 | Output |
-| --- | --- | --- | --- |
-| Recompute the paper from the recorded 12 flights | `.\reproduce.cmd` (or double-click) | `bash reproduce.sh` | `outputs/paper/` with predictions, PF trajectories, figures, 48 depth rows, 72 position rows and a row-by-row reference comparison |
-| Collect new measurements in packaged Blocks | `.\reproduce.cmd reflight` | `bash reproduce.sh reflight` | `outputs/reflight/` with independent raw measurements and scores. Requires the corresponding world package; see availability below. |
+| Task | Windows PowerShell | Ubuntu 22.04 Bash | Result |
+|---|---|---|---|
+| Replay the 12 recorded flights | `.\reproduce.cmd` | `bash reproduce.sh` | New model predictions, PF estimates, reference comparisons and figures in `outputs/paper/` |
+| Launch and inspect the simulator | `.\reproduce.cmd simulator` | `bash reproduce.sh simulator` | Starts the packaged world, checks RPC, sensors and two lighting presets, then waits for Ctrl+C |
+| Fly and score the 12 routes/conditions | `.\reproduce.cmd reflight` | `bash reproduce.sh reflight` | Fresh raw sensor logs, synthesized inputs, depth and localization scores in `outputs/reflight/` |
 
-1. Install Git, [uv 0.11.17](https://github.com/astral-sh/uv/releases/tag/0.11.17), an NVIDIA driver supporting CUDA 12.4, and a C++ compiler. On Windows install Visual Studio 2022 Build Tools with **Desktop development with C++** and a Windows SDK. On Ubuntu install `build-essential`. Python 3.10.20 and the locked PyTorch environment are installed by uv. Paper replay runs without Unreal, Epic Launcher, or AirSim.
-2. Clone or unpack the source, then open the repository root.
+1. Install Git and [uv](https://docs.astral.sh/uv/getting-started/installation/). For inference, install an NVIDIA GPU driver supporting CUDA 12.4. The PF builds a small shared library on first use. Windows needs the Visual Studio 2022 **Build Tools** C++ desktop workload and Windows SDK. Ubuntu needs `build-essential`. The simulator also needs the system runtimes in the table below.
+2. Clone the source and enter the repository.
 
    ```sh
    git clone https://github.com/mathisworld/EE535-Robotics-Fall-2026-Final-Project.git
    cd EE535-Robotics-Fall-2026-Final-Project
    ```
-3. Place **EE535-evaluation-v1.zip** at `downloads/EE535-evaluation-v1.zip` until the publisher registers a public URL in [asset A01](config/external_assets.json). The four model files and the evaluation bundle total **1,412,486,148 bytes** before the Python environment and two upstream source checkouts. The initial CUDA environment download is additional and platform-specific. The two Drive files can also be placed manually using the table below. For offline replay, set EE535_WHEELHOUSE to a directory of wheels matching the lock for your OS and Python version, and pre-stage both model source checkouts at the pinned commits in assets/.
-4. Run the paper command above. A run uses approximately 6.3 GB of float32 predictions for the four states, plus the extracted inputs (2.46 GB), archive, environments and figures. Native ray casting is compiled for the current platform. Model files are SHA-256 checked before use. Finished flight stages are reused on subsequent invocations. For an independent replay, pass an unused directory (for example, `bash reproduce.sh paper --output "second run"` or `.\reproduce.cmd paper --output "second run"`).
 
-### External asset installation
-
-The evaluation archive is ready for publisher upload (A01). Its public URL is pending. Place the unchanged ZIP in the path above or set the A01 URL once in [the asset registry](config/external_assets.json). Both OSes use the same 1.412 GB of recorded inputs and model files. Python wheels, pinned Git checkouts and build tools are additional downloads. Cooked world sizes are unknown until packages exist.
-
-| Preparation | Windows PowerShell | Ubuntu Bash |
-| --- | --- | --- |
-| Install the locked runtime, compile the ray caster and verify replay assets | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup_windows.ps1` | `bash scripts/setup_ubuntu.sh` |
-| Start and verify packaged Blocks, then keep it open | `.\reproduce.cmd simulator` | `bash reproduce.sh simulator` |
-| Fly two short tests | `.\reproduce.cmd smoke` | `bash reproduce.sh smoke` |
-
-To stage files without installing PyTorch, run `uv run --no-project --python 3.10.20 python scripts/download_assets.py MODE`.
-
-| MODE | Files and destination |
-| --- | --- |
-| models | A02–A05, selected and official initial weights, in weights/ and assets/ |
-| paper | Models and A01. Expands the 12 recorded flights under outputs/paper/conditions/. |
-| world-windows | A06, cooked Windows Blocks package under assets/worlds/. Package pending. |
-| world-ubuntu | A07, cooked Linux Blocks tarball preserving modes and links. Package pending. |
-| all | Models and the current OS world for end-to-end reflight. New flights supply the evaluation data. |
-
-The registry contains byte counts, SHA-256 digests and destinations. After publication, enter a public sharing URL for the asset ID and run the download command from an empty checkout to test anonymous access. Transient network errors are retried. The two selected checkpoints already have Drive links. Official initial weights are downloaded from the authors. The fixed PF map, all 56 obstacle outlines, calibration, route geometry, commands and lighting policy ship in Git.
+3. Run the command for your task above. Windows users can also double-click `reproduce.cmd`. The launcher prepares Python 3.10.20 and a repository-local environment from `uv.lock`. It downloads the required files, verifies their size and SHA-256, and checks out pinned upstream sources. The first run needs internet access. All commands use paths relative to the checkout.
 
 ## Environment
 
-| | Original experiment | Requirements for replay |
-| --- | --- | --- |
-| Compute | Intel Core i5-11600KF, GeForce RTX 3090 (24 GiB), Windows build 26100 | NVIDIA CUDA GPU and cu124-compatible driver, x86-64 Windows or Ubuntu. Full training retains the training arrays on the GPU; 24 GiB was used. |
-| Inference | Python 3.10.20, PyTorch 2.6.0+cu124, torchvision 0.21.0+cu124, FP32, batch size 1 | Pinned Python and package versions from `uv.lock`. Disk space is needed for expanded GT, RGB, prediction arrays and plots. |
-| Original acquisition | Microsoft AirSim 1.8.1, Unreal Engine 4.27.2 Blocks, FlyingExampleMap | Paper reads synchronized inputs. Reflight additionally requires an OS-specific cooked Blocks world and the pinned AirSim Python client. |
+| Item | Experiment or prerequisite |
+|---|---|
+| Reference machine | Windows x64 build 26100, Intel Core i5-11600KF, NVIDIA GeForce RTX 3090 with 24 GiB |
+| Inference | FP32, PyTorch 2.6.0+cu124, torchvision 0.21.0+cu124. uv installs the user-space CUDA libraries. |
+| Windows simulator | D3D11 graphics driver, Microsoft Visual C++ v14 x64 Redistributable, DirectX June 2010 legacy runtime |
+| WSL2 simulator | Ubuntu 22.04 x86-64, WSLg, X11, Vulkan loader, `/dev/dxg` and host graphics libraries in `/usr/lib/wsl/lib`. The A07 launcher selects its bundled Mesa Dozen driver and synchronizes the skylight capture. Leave `VK_ICD_FILENAMES` and `VK_DRIVER_FILES` unset for this setup. |
+| Native Linux | The packaged ELF uses the system Vulkan ICD on native systems. Native Ubuntu execution is **NOT TESTED**. |
+| Storage | Allow at least 30 GB free for paper replay as a planning estimate, plus space for the uv cache. Four FP32 predictions span about 6.3 GB, and the input archive expands to 2.46 GB. New flights also retain sharp stereo frames, raw depths and point clouds. Reserve additional space for reflight. |
+
+On Ubuntu install the compiler and game runtimes once, as applicable:
+
+```bash
+sudo apt-get update
+sudo apt-get install build-essential git libvulkan1 libstdc++6 libgcc-s1 libx11-xcb1 libxcb-dri3-0 libxcb-present0 libxcb-xfixes0 libxcb-sync1 libxcb-randr0 libxcb-shm0 libxcb-keysyms1 libxshmfence1 libxkbcommon-x11-0 libdrm2 zlib1g libzstd1 iproute2
+```
+
+The packaged UE 4.27.2 game supplies the Blocks map, AirSim runtime, scene materials and settings. End users can run it without installing Unreal Editor or compiling AirSim. The Linux and Windows games are separate downloads.
 
 ## Installation and Usage
 
-| Argument | Action |
-| --- | --- |
-| `paper` (default) | Read the evaluation archive, run both networks twice, run the common PF, write figures, compare every numeric field with the reference CSVs at three decimal places. |
-| `reflight` | Start the registered standalone Blocks package, verify lighting at two fixed poses, fly all 12 conditions and score the new data. |
-| `smoke` | Apply the same gate and fly four seconds of R1 at high speed in each lighting condition. |
-| `evaluate` | Score previously collected `outputs/reflight/conditions/` logs with the distributed selected weights. |
-| `train` | Acquire the bright split, train both complete networks and select checkpoints. |
-| `full` | Acquire the bright split, train, then fly and score the final conditions with the newly selected weights. |
-| `train-check` | After paper replay, perform a disposable optimizer update, reload, and perform a second step on four R1 input windows for each architecture. |
+| Mode | Automatically acquired research assets | Behavior |
+|---|---|---|
+| `paper` (default), `subset` | A01–A05, total 1,412,486,148 bytes | Run inference for the selected and official models and evaluate the recorded observations. Full replay covers all paper tables and figures. |
+| `simulator` | A06 on Windows, A07 on Linux | Validate the map and live sensors. Add `--check` to exit after the stationary daylight/deep-night test. |
+| `reflight` | A02–A05 and the current OS world | Check lighting and acquire real simulator measurements. Each completed take is reusable after an interruption. Use `--route`, `--light`, and `--speed` to select flights. |
+| `evaluate` | A02–A05 | Score complete fresh logs already in `outputs/reflight/conditions/`. |
+| `smoke` | Same as reflight | Check lighting and acquire a short R1 high-speed segment in daylight and deep night. |
+| `train`, `full`, `train-check` | See the training section | Development tools for training or checkpoint checks. Paper replay uses the supplied weights. |
 
-Append the argument to the same launcher on either OS. The reference cameras have 256×144 pixels, a 90° horizontal field of view, a 0.46 m forward mount and a 0.60 m stereo baseline. Deep-night camera acceptance requires sky and ground medians of 5–20 DN and obstacle medians of 1–8 DN in both fixed views. See the original [day frame](reference_results/sky_obstacle_day.png) and [deep-night frame](reference_results/sky_obstacle_deep_night.png).
+The asset totals exclude Python packages, wheels, build tools and upstream source. A reflight downloads 532,754,965 bytes of weights plus the platform package. The detailed file registry follows below.
 
-Numbered take folders preserve incomplete acquisition attempts. Runtime world settings use the command line and leave the user's Documents/AirSim settings intact.
+The simulator binds TCP port 41471. The launcher provides the packaged settings on the command line and logs the process and sensor checks in the mode output directory. Ground truth comes from the AirSim API. The two cameras have a 90° horizontal field of view and 256×144 images. The left camera sits 0.46 m ahead of the vehicle origin and the stereo baseline is 0.60 m. The stationary night gate requires sky and ground medians of 5–20 DN and surface medians of 1–8 DN at both designated poses.
 
-**World availability.** The two packaged-world downloads are pending. Their sizes, hashes and URLs belong in [assets A06/A07](config/external_assets.json). The source includes the Blocks runtime lighting command, two-pose gate, and build recipe. The Windows packaging attempt stopped in UnrealBuildTool while writing its user configuration cache. Ubuntu packaged acquisition has not been tested. No world size or all-platform reflight claim is available. To prepare a package, install UE 4.27.2 (Windows installation through Epic Games Launcher requires an Epic account) and the [AirSim build prerequisites](https://microsoft.github.io/AirSim/build_windows/). Set `UE_ROOT` to the engine root and optionally `AIRSIM_ROOT` to the pinned AirSim checkout. From a developer shell run `uv run --frozen python tools/build_world.py`. On Ubuntu, prepare the toolchain using the pinned AirSim repository’s setup.sh and the UE 4.27.2 Linux build instructions first. The builder works on a project copy under `outputs/world_build`. A successful cook populates the digest and size; verify the smoke flight before distributing it.
+### Downloads and manual fallback
+
+If an automatic transfer fails, use the link in the following table, place the original file at the exact repository-relative path, and rerun the same launcher. Keep archives compressed at their listed paths. A matching file is reused; a new download is promoted only after its byte count and SHA-256 match. Both operating systems read [the same machine-readable manifest](config/external_assets.json).
+
+| ID | Source / file | Bytes | Manual placement | SHA-256 |
+|---|---|---:|---|---|
+| A01 | [EE535-evaluation-v1.zip](https://drive.google.com/file/d/18kBs5xLEtIflxyWFOQ0Mh3DaKs6qDdad/view?usp=sharing) | 879,731,183 | `downloads/EE535-evaluation-v1.zip` | `385b82a3463ac40bdc610a3d19bea4a678fc82bdfb770381244840f61f975ac6` |
+| A02 | [epoch_45.pt](https://drive.google.com/file/d/1wVbi5VhWq5d85AKp8mXxu1Did1oW3DiZ/view?usp=sharing) | 172,117,466 | `weights/Monodepth2/epoch_45.pt` | `22c019910eca7117cce48a014350ffa4d3e45a4ca687ec09271fba1980209cea` |
+| A03 | [epoch_60.pt](https://drive.google.com/file/d/18M_d7WC9F7Lu3VuIyeyNtNdBK_Z88a5a/view?usp=sharing) | 128,562,118 | `weights/E2DEPTH/epoch_60.pt` | `67a39a3173c639461a77f188bbc77d4ccd4b7a980fde7d41e00cdc0b6aac7e34` |
+| A04 | [mono_640x192.zip](https://storage.googleapis.com/niantic-lon-static/research/monodepth2/mono_640x192.zip) | 103,531,333 | `assets/mono_640x192.zip` | `eb793b7f4c533d353e48e757f898415312dc9b0edf1e77be85cb69f02da5fb93` |
+| A05 | [E2DEPTH_si_grad_loss_mixed.pth.tar](http://rpg.ifi.uzh.ch/data/E2DEPTH/models/E2DEPTH_si_grad_loss_mixed.pth.tar) | 128,544,048 | `assets/E2DEPTH_si_grad_loss_mixed.pth.tar` | `a7903ab68391d8a6d6b87e27e3981336f560260ad190c2d815dae82684c9ed9f` |
+| A06 | [EE535-Blocks-Win64.zip](https://drive.google.com/file/d/16jn4ghJtDVCsbBe5-F8sbkGk1R2P1rjC/view?usp=sharing) | 188,774,544 | `downloads/EE535-Blocks-Win64.zip` | `813e5bc0c3746ed0a57ae9a07cc04241b9472aa8a4f783a285bc83b421fb3933` |
+| A07 | [EE535-Blocks-Linux.tar.gz](https://drive.google.com/file/d/1hwILUiYxBWVW8Po2WvFqSZivIplBWnp6/view?usp=sharing) | 153,242,803 | `downloads/EE535-Blocks-Linux.tar.gz` | `05caa9c930315204e35fc884a0dbf8e29c3391e94cd8226b230852651d733b35` |
+
+The official A04/A05 weights initialize both pretrained inference and the original bright-only training. A02/A03 are project fine-tunes. The fixed calibration, evaluation commands, PF seed and map are tracked in Git. From the repository root, `uv run --no-project --python 3.10.20 python scripts/download_assets.py models` prefetches all weights. Other download selections are `paper`, `world-windows`, `world-ubuntu`, and `all` (weights and the local OS world).
 
 ### Running individual experiments
 
-Append these arguments to either launcher. A subset writes to outputs/subset/ in a directory named after its filters.
+For example, `bash reproduce.sh reflight --route R1 --light deep_night --speed high` flies and scores one complete condition. Use the same arguments after `.\reproduce.cmd` on Windows. Append the recorded-data arguments below to either launcher. A subset writes to outputs/subset/ in a directory named after its filters.
 
 | Arguments | Computation |
 | --- | --- |
@@ -126,7 +130,7 @@ Depth RMSE in metres, averaged over the three route RMSEs:
 
 For deep night at 3 m/s, mean planar position RMSE was 3.270 m with commands alone, 2.244 m with GT-depth PF, 2.552 m with LiDAR PF, 3.020 m with stereo PF, 3.550 m with Monodepth2 PF and 3.522 m with E2DEPTH PF.
 
-See the [72 localization results](reference_results/location_72.csv), [48 depth results](reference_results/depth_four_state_48.csv), [route means](reference_results/pretrained_depth_rmse_matrix.csv), [collection routes](reference_results/data_collection_four_panels.png), and [representative depth comparison](reference_results/R1_deep_night_high_depth_comparison.png). See [verification](VERIFICATION.md) for what was run on each platform. The Windows replay used a fresh environment and offline media. The WSL2 kernel ran in the test directory, but the service denied installation and replay. Native Ubuntu remains untested.
+See the [72 localization results](reference_results/location_72.csv), [48 depth results](reference_results/depth_four_state_48.csv), [route means](reference_results/pretrained_depth_rmse_matrix.csv), [collection routes](reference_results/data_collection_four_panels.png), and [representative depth comparison](reference_results/R1_deep_night_high_depth_comparison.png). See [verification](VERIFICATION.md) for what was run on each platform. Platform-specific validation results, measured differences and new-flight coverage are recorded in [VERIFICATION.md](VERIFICATION.md).
 
 ### Reading the generated output
 
@@ -144,8 +148,8 @@ Figure 3 uses T1 pair 90 and V3 pair 106, matched to the published RGB panels. F
 ### Troubleshooting
 
 * CUDA unavailable: check the NVIDIA driver and GPU visibility before launching. The lock uses CUDA 12.4 wheels. Replay runs in FP32.
-* Missing A01: place the ZIP at downloads/EE535-evaluation-v1.zip. An HTML access page fails file validation.
-* Missing A06/A07: a matching cooked package must be built, smoke-tested and registered for reflight.
+* Anonymous download failures or a Drive quota page: use the manual placement table and retry. A saved HTML page cannot pass the size and SHA checks.
+* Simulator startup: check port 41471 and the mode’s `world_stdout.log` and `unreal.log`. On WSL, launch the packaged Run-EE535.sh through the repository so the tested graphics flags are active.
 * Compiler missing: install the Windows C++ workload or the distro C++ toolchain. On Windows start a new shell after installation.
 * On WSL, check execute permission, symlinks, GPU and WSLg/Vulkan separately. The Linux launcher installs its own environment and builds its own native library.
 * Use one writer per output directory. Supply a fresh output after changing the model or configuration.
