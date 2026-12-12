@@ -6,6 +6,7 @@ import numpy as np
 from blocks_map import rotation
 from smoke import xyz, pose
 import time, json
+from msgpackrpc.error import RPCError
 
 
 class FlightStartError(RuntimeError):
@@ -51,7 +52,12 @@ def capture(run, name, route, pilot, *, scene_setup, step_s=.018):
         commit_json(path/"phases.json",phases)
     try:
         phase("takeoff_start")
-        lift=c.takeoffAsync(timeout_sec=15,**OPT).get() if armed else False
+        try:
+            lift=c.takeoffAsync(timeout_sec=15,**OPT).get() if armed else False
+        except RPCError as error:
+            phase("takeoff_rejected")
+            commit_json(path/"takeoff_check.json",dict(armed=armed,rpc_error=str(error)))
+            raise FlightStartError(f"Takeoff RPC rejected before evaluation: {error}") from error
         phase("takeoff_end")
         rise=phases[0]["gt"]["xyz_m"][2]-phases[-1]["gt"]["xyz_m"][2]
         commit_json(path/"takeoff_check.json",dict(armed=armed,takeoff_rpc=lift,rise_m=rise))
