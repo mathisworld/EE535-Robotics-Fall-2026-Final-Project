@@ -149,10 +149,11 @@ Figure 3 uses T1 pair 90 and V3 pair 106, matched to the published RGB panels. F
 
 * CUDA unavailable: check the NVIDIA driver and GPU visibility before launching. The lock uses CUDA 12.4 wheels. Replay runs in FP32.
 * Anonymous download failures or a Drive quota page: use the manual placement table and retry. A saved HTML page cannot pass the size and SHA checks.
-* Simulator startup: check port 41471 and the mode’s `world_stdout.log` and `unreal.log`. On WSL, launch the packaged Run-EE535.sh through the repository so the tested graphics flags are active.
+* Simulator startup: check port 41471 and the mode’s `world_stdout.log` and `unreal.log`. Allow up to ten minutes for a cold start on a mechanical disk. `EE535_RPC_STARTUP_SECONDS` controls this timeout. A short Windows checkout path also helps UE4 load its runtime DLLs. On WSL, use the repository launcher to apply the validated graphics flags.
 * Compiler missing: install the Windows C++ workload or the distro C++ toolchain. On Windows start a new shell after installation.
 * On WSL, check execute permission, symlinks, GPU and WSLg/Vulkan separately. The Linux launcher installs its own environment and builds its own native library.
 * Use one writer per output directory. Supply a fresh output after changing the model or configuration.
+* On a shared GPU or mechanical disk, run one reproduction command at a time. Repeating a reflight command resumes landed takes, finishes missing inference and starts the game for the remaining acquisitions. These logs can grow by several GB per flight.
 
 See [third-party terms and citations](THIRD_PARTY.md).
 

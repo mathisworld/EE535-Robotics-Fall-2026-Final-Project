@@ -155,14 +155,21 @@ def run(mode,out,route=None,light=None,speed=None):
             nets=(initial,selected,FastMap(out/"native"),epochs)
         initial,selected,raymap,epochs=nets
         details(out/"conditions"/name,initial,selected,raymap,False,epochs)
-    if mode!="evaluate":
+    # A landed take can finish inference after an interruption with the renderer closed.
+    pending=[]
+    for name in names:
+        if (out/"conditions"/name/"captured.json").is_file():
+            evaluate_condition(name)
+        else:
+            pending.append(name)
+    if pending:
         with world(out) as (a,c,_):
             c.simPause(False);c.reset();c.enableApiControl(True,**OPT);c.armDisarm(True,**OPT);c.takeoffAsync(**OPT).join()
             try:
                 passed,_=deep_scene.measure(a,c,out/f"pilot_{time.time_ns()}",PRESETS["deep_night"],apply)
                 if not passed:raise RuntimeError("Stationary camera brightness gate failed; see pilot brightness.csv")
             finally:c.simPause(False);c.enableApiControl(False,**OPT)
-            for name in names:
+            for name in pending:
                 r,condition=name.split("_",1);light,speed=condition.rsplit("_",1)
                 plan=config("commands/"+name+".json")
                 if mode=="smoke":
@@ -184,9 +191,6 @@ def run(mode,out,route=None,light=None,speed=None):
                 finally:
                     c.simRunConsoleCommand("t.MaxFPS 120")
                     c.simPause(False)
-    else:
-        for name in names:
-            evaluate_condition(name)
     summarize(out,names,False)
     from route_plot import plot
     plot(out,names)
