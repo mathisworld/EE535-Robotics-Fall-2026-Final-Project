@@ -10,7 +10,7 @@
   <p><b>Seongmin Kim</b> (seongmin [at] unist.ac.kr)</p>
 </div>
 
-We compare monocular RGB and synthetic event depth on three held-out drone routes under daylight and deep-night lighting at 1 and 3 m/s. We measure image-space depth against AirSim DepthPlanar and map-frame localization against the recorded vehicle pose, with four additional localization baselines.
+I compare monocular RGB and synthetic event depth on three held-out drone routes under daylight and deep-night lighting at 1 and 3 m/s. We measure image-space depth against AirSim DepthPlanar and map-frame localization against the recorded vehicle pose, with four additional localization baselines.
 
 ## Quick Start
 
